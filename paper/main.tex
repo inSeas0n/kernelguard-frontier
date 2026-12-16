@@ -1,42 +1,37 @@
 % SPDX-License-Identifier: CC-BY-4.0
-\documentclass[10pt]{article}
-\usepackage{jdendres-report}
-\setlength{\headheight}{19pt}
+\documentclass[9pt,letterpaper]{article}
+\usepackage[nature]{jdendres-report}
 \usepackage{tikz}
 
-% Clean float placement so tables never stall behind References
-\renewcommand{\topfraction}{0.88}
-\renewcommand{\bottomfraction}{0.80}
-\renewcommand{\textfraction}{0.10}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
 \renewcommand{\floatpagefraction}{0.75}
 
 % --- Metadata ---
-\jdCategory{TECHNICAL MONOGRAPH}
+\jdCategory{PROOF-CARRYING GPU KERNEL VERIFICATION \& INCREMENTAL DRED-HB}
 \jdVersion{v1.0.0}
 \jdDate{December 16, 2026}
+\jdVerify{32 Lean~4.37.0 Thms $\cdot$ 42/42 0-Ax Certs}
+\jdLicense{MIT / CC0-1.0 / CC-BY-4.0}
+\jdMetric{100\% Catch (0 FN) $\cdot$ 35.4$\times$ DRed-HB p50}
 \jdTitle{KernelGuard: Proof-Carrying Verification of Warp-Specialized and Asynchronous GPU Kernels via Incremental Happens-Before Maintenance and Zero-Axiom Lean~4 Certificates}
 \jdRunningTitle{KernelGuard v1.0.0: Proof-Carrying Async GPU Kernel Verification}
 \jdRepo{https://github.com/inSeas0n/kernelguard-frontier}{github.com/inSeas0n/kernelguard-frontier}
 \jdDoi{https://doi.org/10.5281/zenodo.25271728}{10.5281/zenodo.25271728}
 \jdWeb{https://jordanendres.com}{jordanendres.com}
+\jdSummary{Modern warp-specialized and asynchronous GPU kernels across \texttt{sm\_80}--\texttt{sm\_100} orchestrate shared-memory pipelines via \texttt{cp.async.\allowbreak commit\_group}/\texttt{wait\_group~N}, circular \texttt{mbarrier} rings with 1-bit phase parity and transaction counters, cross-proxy fences, dynamically sliced \texttt{extern \_\_shared\_\_} arenas, and full-mask warp butterflies. Prior static verifiers keep an uncertified SMT solver inside their trusted computing base (TCB) or rebuild happens-before graphs from scratch after every edit. Here we introduce \textbf{KernelGuard} (\texttt{v1.0.0}), a CPU-only (\texttt{0~B} GPU) proof-carrying verifier uniting a zero-dependency (\texttt{CGO\_ENABLED=0}) Go CUDA/PTX lifter, \texttt{WF1}--\texttt{WF5} checker, and incremental decremental happens-before engine (\texttt{DRed-HB}), a parametric \texttt{Z3} SMT oracle, and a Pure-\texttt{Init} Lean~4.37.0 emitter producing standalone literally empty-axiom proof certificates (\texttt{kernel\_certified\_drf}) and equal-time schedule refutations (\texttt{kernel\_refuted\_unsafe}). Across a SHA-256-sealed three-cohort benchmark of 42 kernels plus 1 fail-closed probe, KernelGuard attains \texttt{TP=14, FP=0, TN=28, FN=0} (100.0\% Go--Z3 parity over 480 Z3 checks), verifies 42/42 zero-axiom Lean certificates plus a 32-theorem Pure-\texttt{Init} meta-theory and 9/9 failing negative controls, discovers a genuine production \texttt{sm\_89} WAR race in \texttt{asym\_cone\_grad\_tile\_sm89}, and achieves $35.4\times$ paired median \texttt{DRed-HB} speedup ($258.0\times$ p95; $217.3\,\mathrm{ns}$ vs.\ $7{,}060.7\,\mathrm{ns}$) with zero ghost edges.}
 
 \begin{document}
 
 \jdMakeTitle
 
-\begin{jdabstract}
-Modern warp-specialized and asynchronous GPU kernels across NVIDIA Ampere (\texttt{sm\_80}), Ada (\texttt{sm\_89}), Hopper (\texttt{sm\_90}), and Blackwell (\texttt{sm\_100}) orchestrate shared-memory (\texttt{SMEM}) pipelines via \texttt{cp.async.\allowbreak commit\_group}/\texttt{wait\_group~N}, \texttt{mbarrier} circular ring buffers with 1-bit phase parity and transaction-byte counters, \texttt{fence.proxy.\allowbreak async.shared::cta} visibility fences, dynamic \texttt{extern \_\_shared\_\_} pointer slicing, and full-mask \texttt{\_\_shfl\_*\_sync} butterflies. Prior static verifiers either keep an uncertified SMT solver inside their per-kernel trusted computing base (TCB), instantiate fixed shapes, or rebuild happens-before graphs from scratch after every edit.
-
-We introduce \textbf{KernelGuard} (\texttt{v1.0.0}), a three-stage, strictly CPU-only (\texttt{0~B} GPU VRAM) proof-carrying verifier combining: (1) a zero-dependency (\texttt{CGO\_ENABLED=0}) Go CUDA/PTX lifter, Well-Formedness (\texttt{WF1}--\texttt{WF5}) checker, and incremental decremental happens-before engine (\texttt{DRed-HB}); (2) a parametric \texttt{Z3} SMT oracle discharging quantified race, deadlock, async-pipeline, and dynamic-SMEM aliasing queries with concrete \texttt{SAT} witnesses; and (3) a Pure-\texttt{Init} Lean~4.37.0 emitter that outputs standalone, zero-import, literally empty-axiom proof certificates (\texttt{kernel\_certified\_drf}) and equal-time schedule refutations (\texttt{kernel\_refuted\_unsafe}), removing both Go and Z3 from the per-kernel TCB.
-
-Across a SHA-256-sealed three-cohort benchmark of 42 kernels (23 real production \texttt{sm\_89} kernels, 6 canonical \texttt{sm\_80}--\texttt{sm\_100} async templates, and 13 adversarial bug classes) plus 1 fail-closed boundary probe, KernelGuard achieves $\text{TP}=14$, $\text{FP}=0$, $\text{TN}=28$, $\text{FN}=0$ (100.0\% catch rate, 100.0\% precision, 100.0\% Go--Z3 parity over 480 Z3 checks) and verifies 42/42 literally zero-axiom Lean~4.37.0 certificates alongside a 32-theorem Pure-\texttt{Init} meta-theory (\texttt{T1}--\texttt{T4}) and 9/9 failing negative controls (\texttt{rc = 1}). On production \texttt{sm\_89} code, KernelGuard uncovered a genuine WAR data race on \texttt{s\_warp\_red[0]} in \texttt{asym\_cone\_grad\_tile\_sm89} (zero-axiom Lean-refuted) and inferred an explicit \texttt{blockDim.x <= 128} precondition on \texttt{build\_lut\_generic\_f32\_kernel}. Across 100 randomized 20-edit barrier-retraction trajectories ($n_{\text{boot}}=5{,}000$), \texttt{DRed-HB} achieves a $35.4\times$ paired median speedup ($95\%\ \text{CI}\ [31.5\times, 38.3\times]$; $258.0\times$ at p95; $217.3\ \text{ns}$ vs.\ $7{,}060.7\ \text{ns}$ per edit) with zero ghost edges and 100\% exact parity against from-scratch rebuilds.
-\end{jdabstract}
-
-\jdkpistrip
-  {42/42 + 32/32}{Zero-axiom Lean~4.37.0 certs \& T1--T4 tower (9/9 neg \texttt{rc=1})}
-  {100\% Catch, 0 FN}{TP=14, FP=0, TN=28 on 42 kernels + real \texttt{sm\_89} WAR caught}
-  {35.4$\times$ p50 Speedup}{\texttt{DRed-HB} 217\,ns vs 7.06\,$\mu$s rebuild; 258$\times$ p95, 0 ghosts}
-  {0\,B GPU $\cdot$ 1.57\,ms}{Stdlib Go + 14.9\,ms Z3 + 450\,ms Lean p50 on CPU}
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\naturefullwidth]{assets/fig1_kernelguard_hybrid.pdf}
+  \jdcaptiontwo{Proof-carrying asynchronous GPU kernel verification pipeline, \texttt{DRed-HB} edit scaling, and paired barrier-retraction speedups.}{\textbf{a}, Nano Banana~3 studio plate of translucent warp streams passing through an azure/emerald dual-proxy \texttt{mbarrier} gate encircled by a gold parity ring, flowing left-to-right into KernelGuard's three stages (Go \texttt{CGO=0} lifter and \texttt{DRed-HB}, parametric \texttt{Z3} SMT oracle, and literally empty-axiom Lean~4.37.0 certificate TCB). \textbf{b}, Log-scale per-edit latency across multi-stage pipelines ($B=4$ to $48$ barriers), showing \texttt{DRed-HB} staying sub-microsecond ($564.5\,\mathrm{ns}$ at $B=48$) as full rebuild rises to $152.4\,\mu\mathrm{s}$ (0 ghost edges across 2{,}000 edits). \textbf{c}, Paired \texttt{DRed-HB} speedup across representative kernels and the 100-trajectory global p50 ($35.4\times$; $95\%$ CI $[31.5\times, 38.3\times]$).}
+  \label{fig:kernelguard_hero}
+\end{figure*}
 
 \section{Introduction and the Asynchronous GPU Verification Problem}
 \label{sec:intro}
@@ -53,18 +48,18 @@ Classical GPU verifiers---\textsc{GPUVerify}~\cite{betts2012gpuverify} and \text
 \paragraph{Contributions.}
 \textbf{KernelGuard} (\texttt{v1.0.0}) closes all three walls under four strict invariants---\textbf{H1} \texttt{0~B} GPU VRAM on CPU, \textbf{H2} zero-TCB Pure-\texttt{Init} Lean~4.37.0 proof objects, \textbf{H3} fail-closed soundness on unmodeled constructs, and \textbf{H4} a zero-dependency \texttt{CGO\_ENABLED=0} Go stdlib core:
 \begin{enumerate}
-  \item \textbf{Three-stage proof-carrying pipeline (\S\ref{sec:arch}):} Zero-header Go lifter (\texttt{KernelGuard-IR}), \texttt{WF1}--\texttt{WF5} checker, and incremental \texttt{DRed-HB} engine paired with a parametric \texttt{Z3} SMT oracle~\cite{demoura2008z3} (480 checks, 100\% Go--Z3 parity) and a standalone Pure-\texttt{Init} Lean~4.37.0~\cite{demoura2021lean4} emitter.
-  \item \textbf{Pure-\texttt{Init} Lean~4.37.0 meta-theory and negative controls (\S\ref{sec:lean}):} 32 audited theorems across \texttt{T1}--\texttt{T4} (11 empty-axiom, 21 strictly within $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$, 0~Mathlib, 0~\texttt{sorryAx}, 0~\texttt{native\_decide}) paired with 9/9 failing negative controls (\texttt{rc = 1}).
-  \item \textbf{Zero-ghost incremental \texttt{DRed-HB} engine (\S\ref{sec:engine}):} Adaptation of Delete-and-Rederive~\cite{gupta1993dred} to dual-iteration acyclic happens-before DAGs achieving $35.4\times$ paired p50 speedup ($258.0\times$ p95) with 0 ghost edges across 2,000 verified barrier-toggle edits.
-  \item \textbf{Sealed 3-cohort audit and real-world discoveries (\S\ref{sec:eval}):} 100.0\% catch rate and 0\% FPR ($\text{TP}=14, \text{FP}=0, \text{TN}=28, \text{FN}=0$) over 42 kernels + 1 fail-closed probe, 42/42 literally zero-axiom Lean~4.37.0 certificates, discovery and Lean refutation of a real WAR race in \texttt{asym\_cone\_\allowbreak grad\_tile\_sm89}, and automatic \texttt{blockDim.x <= 128} precondition inference on \texttt{build\_lut\_\allowbreak generic\_f32\_kernel}.
+  \item \textbf{Three-stage proof-carrying pipeline (\hyperref[sec:arch]{Architecture}):} Zero-header Go lifter (\texttt{KernelGuard-IR}), \texttt{WF1}--\texttt{WF5} checker, and incremental \texttt{DRed-HB} engine paired with a parametric \texttt{Z3} SMT oracle~\cite{demoura2008z3} (480 checks, 100\% Go--Z3 parity) and a standalone Pure-\texttt{Init} Lean~4.37.0~\cite{demoura2021lean4} emitter.
+  \item \textbf{Pure-\texttt{Init} Lean~4.37.0 meta-theory and negative controls (\hyperref[sec:lean]{Formal Meta-Theory}):} 32 audited theorems across \texttt{T1}--\texttt{T4} (11 empty-axiom, 21 strictly within $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$, 0~Mathlib, 0~\texttt{sorryAx}, 0~\texttt{native\_decide}) paired with 9/9 failing negative controls (\texttt{rc = 1}).
+  \item \textbf{Zero-ghost incremental \texttt{DRed-HB} engine (\hyperref[sec:engine]{\texttt{DRed-HB} Engine}):} Adaptation of Delete-and-Rederive~\cite{gupta1993dred} to dual-iteration acyclic happens-before DAGs achieving $35.4\times$ paired p50 speedup ($258.0\times$ p95) with 0 ghost edges across 2,000 verified barrier-toggle edits.
+  \item \textbf{Sealed 3-cohort audit and real-world discoveries (\hyperref[sec:eval]{Evaluation}):} 100.0\% catch rate and 0\% FPR ($\text{TP}=14, \text{FP}=0, \text{TN}=28, \text{FN}=0$) over 42 kernels + 1 fail-closed probe, 42/42 literally zero-axiom Lean~4.37.0 certificates, discovery and Lean refutation of a real WAR race in \texttt{asym\_cone\_\allowbreak grad\_tile\_sm89}, and automatic \texttt{blockDim.x <= 128} precondition inference on \texttt{build\_lut\_\allowbreak generic\_f32\_kernel}.
 \end{enumerate}
 
-\section{Three-Stage Proof-Carrying Architecture and \texorpdfstring{\texttt{KernelGuard-IR}}{KernelGuard-IR}}
+\section{Three-Stage Proof-Carrying Architecture and \texorpdfstring{\texttt{KernelGuard-\allowbreak IR}}{KernelGuard-IR}}
 \label{sec:arch}
 
 KernelGuard decouples incremental happens-before analysis, parametric SMT solving, and minimal-kernel proof checking into three strictly CPU-only stages (\texttt{CUDA\_VISIBLE\_DEVICES="-1"}). Figure~\ref{fig:pipeline} shows the architecture and minimal per-kernel trust boundary.
 
-\begin{figure}[!t]
+\begin{figure*}[!t]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[>=stealth, font=\sffamily]
@@ -90,7 +85,7 @@ KernelGuard decouples incremental happens-before analysis, parametric SMT solvin
   \node[align=center, font=\sffamily\footnotesize, text=GRBody] at (11.2,1.50) {Linear Int + 32/7-bit BV\\480 queries $\cdot$ 100\% Parity\\Concrete \texttt{SAT} Witnesses\\p50: \textbf{14.89\,ms} (\texttt{0\,B} GPU)};
 
   % Stage 3: Pure-Init Lean 4.37.0 Cert
-  \draw[rounded corners=5pt, fill=AnthroIvory, draw=GRGreen, line width=1.1pt] (14.1,0.4) rectangle (18.4,3.5);
+  \draw[rounded corners=5pt, fill=AGGreenSoft, draw=GRGreen, line width=1.1pt] (14.1,0.4) rectangle (18.4,3.5);
   \fill[GRGreen] (14.1,3.15) rectangle (18.4,3.5);
   \node[white, font=\sffamily\footnotesize\bfseries] at (16.25,3.32) {STAGE 3 $\cdot$ LEAN 4.37.0 TCB};
   \node[align=center, font=\sffamily\footnotesize, text=GRInk] at (16.25,2.50) {\textbf{Zero-Axiom Proof Object}};
@@ -101,24 +96,24 @@ KernelGuard decouples incremental happens-before analysis, parametric SMT solvin
   \draw[->, line width=1.2pt, color=GRInk] (8.3,1.95) -- (9.1,1.95);
   \draw[->, line width=1.2pt, color=GRInk] (13.3,1.95) -- (14.1,1.95);
 
-  % Bottom Gate Bar (clean 2-line box spanning Stages 0-2, zero overlap with Stage 3 label)
-  \draw[rounded corners=4pt, fill=white, draw=AnthroClay, line width=0.9pt] (0,-1.28) rectangle (13.3,-0.14);
+  % Bottom Gate Bar
+  \draw[rounded corners=4pt, fill=white, draw=AGGoldInk, line width=0.9pt] (0,-1.28) rectangle (13.3,-0.14);
   \node[align=center, text width=12.8cm, font=\sffamily\footnotesize, text=GRBody] at (6.65,-0.71) {\textbf{Fail-Closed Compile Gate (\texttt{guard\_cuda\_source()} / CLI):}\\\texttt{SAFE} (exit 0) iff Go $\land$ Z3 agree \texttt{SAFE} $\enspace\cdot\enspace$ \texttt{UNSAFE} (exit 1) $\enspace\cdot\enspace$ \texttt{UNSUPPORTED\_FAIL\_CLOSED} (exit 2)};
 
   % Dashed Trust Boundary around Stage 3 + matching bottom pill
   \draw[dashed, rounded corners=6pt, color=GRGreen, line width=0.9pt] (13.9,0.18) rectangle (18.6,3.72);
-  \draw[rounded corners=4pt, fill=AnthroIvory, draw=GRGreen, line width=0.9pt] (14.1,-1.28) rectangle (18.4,-0.14);
+  \draw[rounded corners=4pt, fill=AGGreenSoft, draw=GRGreen, line width=0.9pt] (14.1,-1.28) rectangle (18.4,-0.14);
   \node[align=center, text width=4.0cm, font=\sffamily\footnotesize\bfseries, text=GRGreen] at (16.25,-0.71) {Minimal Per-Kernel\\Proof TCB (0 Axioms)};
 
   % Vertical & horizontal connectors
-  \draw[->, line width=0.9pt, color=AnthroClay] (6.2,0.4) -- (6.2,-0.14);
-  \draw[->, line width=0.9pt, color=AnthroClay] (11.2,0.4) -- (11.2,-0.14);
+  \draw[->, line width=0.9pt, color=AGGoldInk] (6.2,0.4) -- (6.2,-0.14);
+  \draw[->, line width=0.9pt, color=AGGoldInk] (11.2,0.4) -- (11.2,-0.14);
   \draw[->, line width=0.9pt, color=GRGreen] (13.3,-0.71) -- (14.1,-0.71);
 \end{tikzpicture}%
 }
 \caption{Three-stage proof-carrying architecture of \textbf{KernelGuard} (\texttt{v1.0.0}). Stage~1 (\texttt{CGO\_ENABLED=0} Go) lifts CUDA/PTX into \texttt{KernelGuard-IR}, enforces \texttt{WF1}--\texttt{WF5}, and maintains happens-before edges via \texttt{DRed-HB}. Stage~2 (\texttt{Z3}) discharges parametric SMT queries and synthesizes concrete witnesses. Stage~3 (\texttt{leanemit} + standalone \texttt{lean}) emits and verifies literally empty-axiom Pure-\texttt{Init} Lean~4.37.0 proof objects, removing Go and Z3 from the per-kernel TCB.}
 \label{fig:pipeline}
-\end{figure}
+\end{figure*}
 
 \subsection{Zero-Header Lifting into \texorpdfstring{\texttt{KernelGuard-IR}}{KernelGuard-IR}}
 
@@ -146,8 +141,8 @@ KernelGuard's Phase-0 formal library (\texttt{lean/}) comprises four Pure-\textt
 \label{thm:t1t2}
 Define $\mathrm{phaseParity}(\mathrm{occ}) := \mathrm{occ} \bmod 2$, $\mathrm{phaseComplete}(\mathrm{st}) :\!\iff \mathrm{st.arrivals}=\mathrm{st.expectedArrivals} \land \mathrm{st.txBytes}=\mathrm{st.expectedTx}$, $\mathrm{slotOf}(S, k) := k \bmod S$, $\mathrm{cpAsyncGroupComplete}(g, g_{\mathrm{com}}, N) := (g + N < g_{\mathrm{com}})$, and $\mathrm{proxyVisible}(p_1, p_2, f) := (p_1 = p_2 \lor f = \mathrm{true})$.
 \begin{enumerate}
-  \item \emph{(\texttt{occ\_parity\_lockstep}, \texttt{stale\_parity\_premature\_pass\_exists})} Under $\mathrm{occ}_c \le \mathrm{occ}_p \le \mathrm{occ}_c + 1$, $\mathrm{phaseParity}(\mathrm{occ}_p) = \mathrm{phaseParity}(\mathrm{occ}_c) \iff \mathrm{occ}_p = \mathrm{occ}_c$; without lockstep, $(0,2)$ passes prematurely. Any strict arrival deficit or \texttt{txBytes} underflow/overflow refutes $\mathrm{phaseComplete}(\mathrm{st})$.
-  \item \emph{(\texttt{circular\_ring\_drf}, \texttt{circular\_ring\_off\_by\_one\_race})} For all $S, k_1, k_2 \in \mathbb{N}$ with $\mathrm{slotOf}(S, k_1) = \mathrm{slotOf}(S, k_2)$, either $k_2 \le k_1$ (\texttt{full\_bar}) or $k_1 + S \le k_2$ (\texttt{empty\_bar}); lagging \texttt{empty\_bar} by $+1$ leaves $(0, S)$ unordered for every $S \ge 1$.
+  \item \emph{(\texttt{occ\_\allowbreak parity\_\allowbreak lockstep}, \texttt{stale\_\allowbreak parity\_\allowbreak premature\_\allowbreak pass\_\allowbreak exists})} Under $\mathrm{occ}_c \le \mathrm{occ}_p \le \mathrm{occ}_c + 1$, $\mathrm{phaseParity}(\mathrm{occ}_p) = \mathrm{phaseParity}(\mathrm{occ}_c) \iff \mathrm{occ}_p = \mathrm{occ}_c$; without lockstep, $(0,2)$ passes prematurely. Any strict arrival deficit or \texttt{txBytes} underflow/overflow refutes $\mathrm{phaseComplete}(\mathrm{st})$.
+  \item \emph{(\texttt{circular\_\allowbreak ring\_\allowbreak drf}, \texttt{circular\_\allowbreak ring\_\allowbreak off\_\allowbreak by\_\allowbreak one\_\allowbreak race})} For all $S, k_1, k_2 \in \mathbb{N}$ with $\mathrm{slotOf}(S, k_1) = \mathrm{slotOf}(S, k_2)$, either $k_2 \le k_1$ (\texttt{full\_bar}) or $k_1 + S \le k_2$ (\texttt{empty\_bar}); lagging \texttt{empty\_bar} by $+1$ leaves $(0, S)$ unordered for every $S \ge 1$.
   \item \emph{(\texttt{cp\_async\_\allowbreak wait\_group\_sound}, \texttt{cp\_async\_\allowbreak wait\_group\_\allowbreak off\_by\_one\_unsafe}, \texttt{proxy\_cross\_\allowbreak boundary\_\allowbreak iff\_fence})} For $S \ge 2$ and all $k \in \mathbb{N}$, $N + 2 \le S$ guarantees $\mathrm{cpAsyncGroupComplete}(k, k + (S-1), N)$, whereas $N = S - 1$ leaves stage $k$ in flight; cross-proxy handoff $\mathrm{proxyVisible}(\mathrm{generic}, \mathrm{async}, f)$ holds iff $f = \mathrm{true}$.
 \end{enumerate}
 \end{theorem}
@@ -162,7 +157,7 @@ Let $\mathrm{HBReach}(E, a, b)$ be the transitive closure of barrier-tagged edge
 \end{enumerate}
 \end{theorem}
 
-\begin{table}[!t]
+\begin{table*}[!t]
 \centering
 \caption{Complete 32-theorem Pure-\texttt{Init} Lean~4.37.0 meta-theory tower (\texttt{lean/VerifyAxioms.lean}, verified with \texttt{-D warningAsError=true -D warn.sorry=true}, 0~Mathlib, 0~\texttt{sorryAx}, 0~\texttt{native\_decide}). Axioms: $\varnothing$ = empty (11 theorems); $P$ = \texttt{propext}; $C$ = \texttt{Classical.choice}; $Q$ = \texttt{Quot.sound} (21 theorems strictly within $\{P,C,Q\}$).}
 \label{tab:lean-tower}
@@ -214,11 +209,11 @@ Let $\mathrm{HBReach}(E, a, b)$ be the transitive closure of barrier-tagged edge
 \end{tabular}%
 }
 \endgroup
-\end{table}
+\end{table*}
 
 Table~\ref{tab:lean-tower} enumerates all 32 audited theorems and their exact Lean~4.37.0 \texttt{\#print axioms} profiles (11 literally empty-axiom; 21 strictly within $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$). Table~\ref{tab:neg-controls} lists all 9 falsifiability negative controls in \texttt{lean/neg/}, every one of which fails Lean elaboration with exit code \texttt{rc = 1} and zero syntax or import errors, confirming non-vacuity of every module.
 
-\begin{table}[!t]
+\begin{table*}[!t]
 \centering
 \caption{All 9 falsifiability negative controls (\texttt{lean/neg/neg\_*.lean}). Every file attempts to prove a false synchronization claim against the live \texttt{T1}--\texttt{T4} definitions and fails Lean~4.37.0 elaboration with \texttt{rc = 1} (zero syntax or import errors).}
 \label{tab:neg-controls}
@@ -244,7 +239,7 @@ Table~\ref{tab:lean-tower} enumerates all 32 audited theorems and their exact Le
 \end{tabular}%
 }
 \endgroup
-\end{table}
+\end{table*}
 
 \section{Go \texorpdfstring{\texttt{DRed-HB}}{DRed-HB} Engine, Parametric Z3 Oracle, and Zero-Axiom Emission}
 \label{sec:engine}
@@ -253,13 +248,13 @@ Table~\ref{tab:lean-tower} enumerates all 32 audited theorems and their exact Le
 
 In \texttt{go/internal/dredhb/engine.go}, every memory event inside a loop receives a distinct next-iteration shadow node (\texttt{shadowNodeOf[ev.ID]}), and each barrier allocates a dual-iteration hub pair (\texttt{hubNode} for iteration $k$, \texttt{hubNodeNext} for iteration $k+1$). Intra-iteration conflicts $(a, b)$ route through \texttt{hubNode} for an active separating barrier $B$ with $a < B < b$; loop-carried conflicts $(a_k, b'_{k+1})$ route through \texttt{hubNode} when $B > a$ (iteration $k$) and \texttt{hubNodeNext} when $B < b$ (iteration $k+1$). Strictly increasing 2-iteration timestamps guarantee DAG acyclicity by construction.
 
-Active barriers form a doubly-linked chain (\texttt{prevActive}/\texttt{nextActive}) paired with reverse dependency map \texttt{barToConflicts[barID]} indexing strictly those conflicts whose two-hop witness path $(a \to \text{hub}(B) \to b)$ uses \texttt{barID}. Adapting Delete-and-Rederive (\texttt{DRed})~\cite{gupta1993dred}: \texttt{RetractBarrier(barID)} unlinks \texttt{barID} in $O(1)$ (\emph{DELETE}), then re-checks only \texttt{affected = barToConflicts[barID]} against surviving barriers (\emph{REDERIVE}), moving unseparated conflicts to \texttt{unorderedSet}. Conversely, \texttt{RestoreBarrier(barID)} re-links \texttt{barID} and tests strictly \texttt{unorderedSet}. Figure~\ref{fig:dred-refute} contrasts incremental maintenance with zero-axiom counterexample schedule construction.
+Active barriers form a doubly-linked chain (\texttt{prevActive}/\allowbreak\texttt{nextActive}) paired with reverse dependency map \texttt{barTo\allowbreak Conflicts[\allowbreak barID]} indexing strictly those conflicts whose two-hop witness path $(a \to \text{hub}(B) \to b)$ uses \texttt{barID}. Adapting Delete-and-Rederive (\texttt{DRed})~\cite{gupta1993dred}: \texttt{Retract\allowbreak Barrier(\allowbreak barID)} unlinks \texttt{barID} in $O(1)$ (\emph{DELETE}), then re-checks only \texttt{affected = barTo\allowbreak Conflicts[\allowbreak barID]} against surviving barriers (\emph{REDERIVE}), moving unseparated conflicts to \texttt{unorderedSet}. Conversely, \texttt{Restore\allowbreak Barrier(\allowbreak barID)} re-links \texttt{barID} and tests strictly \texttt{unorderedSet}. Figure~\ref{fig:dred-refute} contrasts incremental maintenance with zero-axiom counterexample schedule construction.
 
-\begin{figure}[!t]
+\begin{figure*}[!t]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[>=stealth, font=\sffamily]
-  % Left Panel: Dual-Iteration Acyclic HB + DRed-HB (zero edge/box crossings)
+  % Left Panel: Dual-Iteration Acyclic HB + DRed-HB
   \draw[rounded corners=5pt, fill=GRMist, draw=GRBorder, line width=0.9pt] (0,0) rectangle (9.6,4.75);
   \node[font=\sffamily\footnotesize\bfseries, text=GRBlue] at (4.8,4.42) {(A) Dual-Iteration Acyclic HB Graph \& $O(\Delta)$ \texttt{DRed-HB} Retraction};
 
@@ -270,7 +265,7 @@ Active barriers form a doubly-linked chain (\texttt{prevActive}/\texttt{nextActi
 
   % Row 2: Alternative surviving hub (left) & retracted hub (right)
   \node[draw=GRGreen, fill=white, rounded corners=3pt, line width=0.9pt, minimum width=1.95cm, minimum height=0.58cm, font=\sffamily\footnotesize\bfseries, text=GRGreen] (h1n) at (2.4,2.30) {Hub $B_1^{(k+1)}$};
-  \node[draw=GRRed, fill=white, dashed, rounded corners=3pt, line width=0.9pt, minimum width=2.05cm, minimum height=0.58cm, font=\sffamily\footnotesize, text=GRRed] (h2) at (7.3,2.30) {Hub $B_2^{(k)}$ (del)};
+  \node[draw=AGVioletInk, fill=white, dashed, rounded corners=3pt, line width=0.9pt, minimum width=2.05cm, minimum height=0.58cm, font=\sffamily\footnotesize, text=AGVioletInk] (h2) at (7.3,2.30) {Hub $B_2^{(k)}$ (del)};
 
   % Row 3: Next-iteration shadow node
   \node[draw=GRInk, fill=white, rounded corners=3pt, minimum width=2.0cm, minimum height=0.58cm, font=\sffamily\footnotesize] (w1) at (4.8,1.18) {Write $a'_{k+1}$};
@@ -278,20 +273,20 @@ Active barriers form a doubly-linked chain (\texttt{prevActive}/\texttt{nextActi
   % Clean non-crossing arrows
   \draw[->, line width=1.1pt, color=GRBlue] (w0) -- (h1);
   \draw[->, line width=1.1pt, color=GRBlue] (h1) -- (r0);
-  \draw[->, line width=0.95pt, dashed, color=GRRed] (r0.south) -- (h2.north);
-  \draw[->, line width=0.95pt, dashed, color=GRRed] (h2.south) -- (w1.east);
+  \draw[->, line width=0.95pt, dashed, color=AGVioletInk] (r0.south) -- (h2.north);
+  \draw[->, line width=0.95pt, dashed, color=AGVioletInk] (h2.south) -- (w1.east);
   \draw[->, line width=1.05pt, color=GRGreen] (r0.south west) -- (h1n.north east);
   \draw[->, line width=1.05pt, color=GRGreen] (h1n.south) -- (w1.west);
 
   \node[align=center, text width=9.0cm, font=\sffamily\footnotesize, text=GRSlate] at (4.8,0.44) {DELETE $B_2$ $\to$ rederive only \texttt{barToConflicts[$B_2$]} via\\surviving hub $B_1^{(k+1)}$ (green) or mark \texttt{unordered}};
 
   % Right Panel: Zero-Axiom Equal-Time Schedule Refutation
-  \draw[rounded corners=5pt, fill=AnthroIvory, draw=AnthroOat, line width=0.9pt] (10.1,0) rectangle (19.7,4.75);
-  \node[font=\sffamily\footnotesize\bfseries, text=AnthroClay] at (14.9,4.42) {(B) Zero-Axiom \texttt{UNSAFE} Refutation via Supernode Contraction};
+  \draw[rounded corners=5pt, fill=AGVioletSoft, draw=GRBorder, line width=0.9pt] (10.1,0) rectangle (19.7,4.75);
+  \node[font=\sffamily\footnotesize\bfseries, text=AGVioletInk] at (14.9,4.42) {(B) Zero-Axiom \texttt{UNSAFE} Refutation via Supernode Contraction};
 
   \node[draw=GRInk, fill=white, rounded corners=3pt, minimum width=1.65cm, minimum height=0.58cm, font=\sffamily\footnotesize] (s0) at (11.5,3.30) {$e_6$: $t=0$};
   \node[draw=GRBlue, fill=GRBlueSoft, rounded corners=3pt, minimum width=2.35cm, minimum height=0.58cm, font=\sffamily\footnotesize] (sb) at (14.6,3.30) {Hub $B_2, B_3$: $t=1,3$};
-  \node[draw=GRRed, fill=white, rounded corners=3pt, line width=1.1pt, minimum width=2.65cm, minimum height=0.86cm, font=\sffamily\footnotesize\bfseries, text=GRRed, align=center] (sab) at (18.0,3.30) {Contracted $\{12,15\}$\\$\sigma(12)=\sigma(15)=4$};
+  \node[draw=AGVioletInk, fill=white, rounded corners=3pt, line width=1.1pt, minimum width=2.65cm, minimum height=0.86cm, font=\sffamily\footnotesize\bfseries, text=AGVioletInk, align=center] (sab) at (18.0,3.30) {Contracted $\{12,15\}$\\$\sigma(12)=\sigma(15)=4$};
 
   \node[draw=GRInk, fill=white, rounded corners=3pt, minimum width=2.15cm, minimum height=0.58cm, font=\sffamily\footnotesize] (s4) at (14.6,1.65) {Hub $B_4$: $t=5$};
   \node[draw=GRInk, fill=white, rounded corners=3pt, minimum width=2.45cm, minimum height=0.58cm, font=\sffamily\footnotesize] (s17) at (18.0,1.65) {$e_{17}, e_{18}$: $t=6$};
@@ -306,7 +301,7 @@ Active barriers form a doubly-linked chain (\texttt{prevActive}/\texttt{nextActi
 }
 \caption{(A) Dual-iteration acyclic HB graph and $O(\Delta)$ \texttt{DRed-HB} retraction: loop-carried edges target shadow nodes $a'_{k+1}$ via distinct next-iteration hubs $B_1^{(k+1)}$, and deleting $B_2$ re-checks only \texttt{barToConflicts[$B_2$]}. (B) For an unordered race $(12, 15)$ (as in \texttt{asym\_cone\_grad\_tile\_sm89}), contracting $\{12,15\}$ and running Kahn's longest-path assignment yields a concrete $\sigma$ satisfying \texttt{RespectsHB} with $\sigma(12)=\sigma(15)=4$, refuting reachability in Lean~4.37.0 with zero axioms.}
 \label{fig:dred-refute}
-\end{figure}
+\end{figure*}
 
 \subsection{Parametric Z3 Oracle and Literally Zero-Axiom Certificate Emission}
 
@@ -315,14 +310,14 @@ Stage~2 (\texttt{src/kernelguard/z3\_oracle.py}) encodes each \texttt{KernelIR} 
 Stage~3 (\texttt{go/internal/leanemit/emit.go}) removes both Go and Z3 from the per-kernel TCB by writing a self-contained, zero-import Pure-\texttt{Init} Lean~4.37.0 file whose \texttt{\#print axioms} output is literally empty:
 \begin{itemize}
   \item \textbf{\texttt{SAFE} (\texttt{kernel\_certified\_drf}):} Proves every ordered conflict in pure term mode using only \texttt{List.Mem.\allowbreak head}/\texttt{tail}, \texttt{HBReach.step}, and \texttt{HBReach.trans}, conjoined with term-mode proofs for \texttt{cp.async.wait\_group} (\texttt{Nat.add\_lt\_add\_left} + \texttt{of\_decide\_eq\_true rfl}), \texttt{mbarrier} balance ($\langle\texttt{rfl}, \texttt{rfl}\rangle$), proxy visibility (\texttt{Or.inr rfl}), or vacuous safety (\texttt{fun \_ \_ hin => nomatch hin}).
-  \item \textbf{\texttt{UNSAFE} (\texttt{kernel\_refuted\_unsafe}):} Discharges \texttt{WF1}--\texttt{WF5} and \texttt{split\_k} counterexamples with pure constructors (\texttt{Bool.\allowbreak noConfusion}, \texttt{Nat.noConfusion}, \texttt{ProxyKind.noConfusion}), and refutes unordered HB races by emitting \texttt{witnessSched} from \texttt{computeEqualTimeSchedule} (supernode contraction + Kahn longest-path, Figure~\ref{fig:dred-refute}B), proving \texttt{RespectsHB liveEdges witnessSched} via \texttt{respects\_cons}, and closing via \texttt{Nat.lt\_irrefl}---all with 0 axioms.
+  \item \textbf{\texttt{UNSAFE} (\texttt{kernel\_\allowbreak refuted\_\allowbreak unsafe}):} Discharges \texttt{WF1}--\texttt{WF5} and \texttt{split\_k} counterexamples with pure constructors (\texttt{Bool.\allowbreak noConfusion}, \texttt{Nat.\allowbreak noConfusion}, \texttt{ProxyKind.\allowbreak noConfusion}), and refutes unordered HB races by emitting \texttt{witnessSched} from \texttt{compute\allowbreak EqualTime\allowbreak Schedule} (supernode contraction + Kahn longest-path, Figure~\ref{fig:dred-refute}B), proving \texttt{RespectsHB liveEdges witnessSched} via \texttt{respects\_cons}, and closing via \texttt{Nat.lt\_irrefl}---all with 0 axioms.
 \end{itemize}
 
 \subsection{Incremental \texorpdfstring{\texttt{DRed-HB}}{DRed-HB} Retraction Benchmarks}
 
 Using \texttt{kernelguard retract-bench} (\texttt{bench/dred\_\allowbreak retract\_\allowbreak bench.json}, \texttt{seed = 20261215}), we evaluated 100 deterministic 20-edit toggle trajectories (2,000 edits total) across all 17 multi-barrier kernels ($\ge 2$ barriers): 8 real \texttt{sm\_89} Cohort~A kernels, all 6 Cohort~B templates, and 3 scaled 8-, 16-, and 24-stage fused pipelines ($B \in [16, 48]$, $C \in [16, 168]$). Runs alternate \texttt{DRed}-first vs.\ \texttt{Rebuild}-first, enforce $\ge 2\ \text{ms}$ adaptive timing windows ($\ge 5$ repeats) to eliminate Windows timer quantization, verify exact parity and zero ghost edges on every edit, and report 5,000-resample paired bootstrap 95\% CIs (\texttt{src/kernelguard/stats.py}).
 
-\begin{table}[!t]
+\begin{table*}[!t]
 \centering
 \caption{\texttt{DRed-HB} incremental barrier-retraction benchmark (\texttt{bench/dred\_retract\_bench.json}, 100 trajectories $\times$ 20 edits, \texttt{seed = 20261215}, $n_{\text{boot}} = 5{,}000$, 0~B GPU). Every edit verified 0 ghost HB edges and 100\% exact parity against \texttt{FromScratchRebuild}.}
 \label{tab:dred-bench}
@@ -352,16 +347,16 @@ Using \texttt{kernelguard retract-bench} (\texttt{bench/dred\_\allowbreak retrac
 \end{tabular}%
 }
 \endgroup
-\end{table}
+\end{table*}
 
 Table~\ref{tab:dred-bench} shows that while full-rebuild cost rises from $3.48\ \mu\text{s}$ ($B=3, C=4$) to $152.4\ \mu\text{s}$ ($B=48, C=168$), \texttt{DRed-HB} stays sub-microsecond ($564.5\ \text{ns}$ at $B=48, C=168$, $258.5\times$ speedup) with zero ghost edges across all 2,000 verified edits.
 
 \section{Sealed 3-Cohort Audit, Real-World Discoveries, and Red-Team Evaluation}
 \label{sec:eval}
 
-Before running any timed verification, \texttt{bench/run\_phase1\_audit.py} seals all 25 self-contained repo-relative \texttt{.cu} files (43 kernels) into \texttt{bench/sealed\_manifest.json} (SHA-256 \texttt{ba11767c\allowbreak de2a447a\allowbreak 2b7dea9d\allowbreak 2db10acb\allowbreak 8c093947\allowbreak ff36828e\allowbreak f08b5906\allowbreak 34d9c7dd}, \texttt{manifest\_verified\_zero\_drift: true}) and checks Wall~\texttt{H1} (Ollama \texttt{size\_vram == 0}) and Wall~\texttt{H2} (0 orphan \texttt{lean.exe} processes).
+Before running any timed verification, \texttt{bench/\allowbreak run\_\allowbreak phase1\_\allowbreak audit.py} seals all 25 self-contained repo-relative \texttt{.cu} files (43 kernels) into \texttt{bench/\allowbreak sealed\_\allowbreak manifest.json} (SHA-256 \texttt{ba11767c\allowbreak de2a447a\allowbreak 2b7dea9d\allowbreak 2db10acb\allowbreak 8c093947\allowbreak ff36828e\allowbreak f08b5906\allowbreak 34d9c7dd}, \texttt{manifest\_\allowbreak verified\_\allowbreak zero\_\allowbreak drift: true}) and checks Wall~\texttt{H1} (Ollama \texttt{size\_vram == 0}) and Wall~\texttt{H2} (0 orphan \texttt{lean.exe} processes).
 
-\begin{table}[!t]
+\begin{table*}[!t]
 \centering
 \caption{Sealed Phase-1 3-cohort audit summary (\texttt{bench/phase1\_audit\_results.json}, 0~B GPU). Every one of the 42 Cohort A+B+C kernels achieved 100\% Go--Z3 parity and verified a standalone zero-axiom Lean~4.37.0 certificate; the Wall~\texttt{H3} probe failed closed.}
 \label{tab:audit-summary}
@@ -386,7 +381,7 @@ Wall \texttt{H3} Fail-Closed Probe (\texttt{c14}) & 1 & 0 & 0 & 1 & 1 (1 unk) & 
 \endgroup
 \par\vspace{3.5pt}
 {\raggedright\footnotesize\color{GRSlate}\textbf{Per-Kernel Latency (A+B+C, $N=42$):}\enspace Go \texttt{DRed-HB}: \textbf{1.57\,ms} p50 / 8.25\,ms p95 $\cdot$ Z3 SMT: \textbf{14.89\,ms} p50 / 49.97\,ms p95 $\cdot$ Lean~4.37.0 cert: \textbf{450.3\,ms} p50 / 542.4\,ms p95 (max 594.8\,ms).\par}
-\end{table}
+\end{table*}
 
 Table~\ref{tab:audit-summary} reports the sealed confusion matrix ($\text{TP}=14, \text{FP}=0, \text{TN}=28, \text{FN}=0$: 100.0\% catch rate, 100.0\% precision, 100.0\% Go--Z3 parity across 480 Z3 checks) and per-stage latencies ($1.57\ \text{ms}$ Go p50, $14.89\ \text{ms}$ Z3 p50, $450.3\ \text{ms}$ Lean~4.37.0 p50, $594.8\ \text{ms}$ max).
 
@@ -402,7 +397,7 @@ Cohort~A audits 23 real \texttt{sm\_89} kernels from four repositories: 12 from 
 
 All 6 canonical \texttt{sm\_80}--\texttt{sm\_100} templates in Cohort~B---\texttt{cp.async} $S \in \{2,3,4\}$ pipelines with \texttt{wait\_group~(S-2)} and \texttt{wait\_all} (\texttt{B01}--\texttt{B03}), an $S=3$ \texttt{mbarrier} circular ring with 4,096\,B \texttt{expect\_tx} balance and parity flip (\texttt{B04}), a \texttt{fence.proxy.\allowbreak async.shared::cta} handoff (\texttt{B05}), and a 5-stage full-mask \texttt{\_\_shfl\_xor\_sync} butterfly (\texttt{B06})---are certified \texttt{SAFE} with 6/6 zero-axiom Lean proofs. Table~\ref{tab:cohort-c} lists all 13 Cohort~C red-team bug classes (100.0\% recall, 0~FN, 13/13 zero-axiom Lean refutations) and the Wall~\texttt{H3} fail-closed probe.
 
-\begin{table}[!t]
+\begin{table*}[!t]
 \centering
 \caption{Complete Cohort~C adversarial red-team audit (\texttt{C01}--\texttt{C13}) and Wall~\texttt{H3} fail-closed boundary probe (\texttt{bench/phase1\_audit\_results.json}). Every bug class yields 100\% Go--Z3 parity, a concrete \texttt{SAT} counterexample witness, and a verified literally empty-axiom Lean~4.37.0 refutation (\texttt{kernel\_refuted\_unsafe}).}
 \label{tab:cohort-c}
@@ -434,7 +429,7 @@ All 6 canonical \texttt{sm\_80}--\texttt{sm\_100} templates in Cohort~B---\textt
 \end{tabular}%
 }
 \endgroup
-\end{table}
+\end{table*}
 
 \section{Drop-In Deployment, Honest Regime Boundaries, and Reproducibility}
 \label{sec:boundaries}
@@ -452,24 +447,23 @@ Every sound static verifier has a sharp applicability envelope. Five explicit bo
 \end{enumerate}
 \end{jdcallout}
 
-\subsection{Reproducibility, Artifact Availability, and Licensing}
+\begin{naturemethods}
+\begin{jdreportingcard}
+  \jdreportrow{Hardware \& Policy}{CPU-only (\texttt{CUDA\_VISIBLE\_DEVICES="-1"}, \texttt{0~B} GPU); \texttt{CGO\_ENABLED=0} Go stdlib + Z3 + Lean~4.37.0.}
+  \jdreportrow{Formal Proofs}{32 Pure-\texttt{Init} meta-theory theorems (\texttt{T1}--\texttt{T4}, 11 empty-axiom), 9/9 failing negative controls (\texttt{rc=1}), and 42/42 literally zero-axiom per-kernel certificates.}
+  \jdreportrow{Audit \& Parity}{42 sealed kernels + 1 Wall~\texttt{H3} fail-closed probe; 100.0\% Go--Z3 parity (480 checks), \texttt{TP=14, FP=0, TN=28, FN=0}.}
+  \jdreportrow{Incremental Bench}{100 trajectories $\times$ 20 edits ($n_{\mathrm{boot}}=5{,}000$): $35.4\times$ p50 / $258.0\times$ p95 \texttt{DRed-HB} speedup, 0 ghost edges.}
+\end{jdreportingcard}
 
-All code, Go tests, Lean~4.37.0 meta-theory modules, 9 negative controls, 25 sealed CUDA snapshots, 42 verified per-kernel certificates, and raw benchmark JSONs are archived at \url{https://github.com/inSeas0n/kernelguard-frontier} (\texttt{v1.0.0}; Zenodo Version DOI \href{https://doi.org/10.5281/zenodo.25271728}{\texttt{10.5281/zenodo.25271728}}; Concept DOI \href{https://doi.org/10.5281/zenodo.25271727}{\texttt{10.5281/zenodo.25271727}}~\cite{endres2026kernelguard}), sealed by LF-normalized \texttt{SHA256SUMS.txt} and continuously checked on \texttt{ubuntu-latest} CPU CI. Reproduce locally (\texttt{CUDA\_VISIBLE\_DEVICES="-1"}, \texttt{0~B} GPU) via:
-\begin{enumerate}
-  \item \texttt{CGO\_ENABLED=0 go -C go test -v ./...} (lifter, \texttt{DRed-HB} parity/concurrency, and \texttt{leanemit} tests).
-  \item \texttt{lake -d lean build \&\& lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean} (32-theorem \texttt{T1}--\texttt{T4} axiom audit).
-  \item \texttt{uv sync --extra dev \&\& uv run --no-sync python -m pytest -v \&\& uv run --no-sync kernelguard audit-summary} (Phase-0 Lean + 9 negative controls + Z3 meta-suite, Phase-1 3-cohort audit + sealed manifest, shim/CLI tests).
-\end{enumerate}
+\natavail{Reproducibility and artifact availability}{All code, Go tests, Lean~4.37.0 meta-theory modules, 9 negative controls, 25 sealed CUDA snapshots, 42 verified per-kernel certificates, and raw benchmark JSONs are archived at \url{https://github.com/inSeas0n/kernelguard-frontier} (\texttt{v1.0.0}; Zenodo Version DOI \href{https://doi.org/10.5281/zenodo.25271728}{10.5281/zenodo.25271728}; Concept DOI \href{https://doi.org/10.5281/zenodo.25271727}{10.5281/zenodo.25271727}~\cite{endres2026kernelguard}), sealed by LF-normalized \texttt{SHA256SUMS.txt} and continuously checked on \texttt{ubuntu-latest} CPU CI. Reproduce locally (\texttt{0~B} GPU) via \texttt{CGO\_ENABLED=0 go -C go test -v ./...}, \texttt{lake -d lean build \&\& lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean}, and \texttt{uv sync --extra dev \&\& uv run --no-sync python -m pytest -v \&\& uv run --no-sync kernelguard audit-summary}. Source code is licensed under MIT (\texttt{LICENSE}); formal Lean~4.37.0 proofs, emitted certificates, and sealed audit data under CC0-1.0 (\texttt{LICENSE-DATA-CC0}); and this manuscript under CC-BY-4.0 (\texttt{LICENSE-DOCS-CC-BY-4.0}).}
 
-\paragraph{Licensing.}
-Source code (\texttt{go/}, \texttt{src/}, \texttt{bench/*.py}, \texttt{tests/}) is licensed under \textbf{MIT} (\texttt{LICENSE}); formal Lean~4.37.0 proofs, emitted certificates, and sealed audit data (\texttt{lean/}, \texttt{bench/certs/}, \texttt{bench/*.json}) are dedicated under \textbf{CC0-1.0} (\texttt{LICENSE-DATA-CC0}); and this monograph (\texttt{paper/}) is licensed under \textbf{CC-BY-4.0} (\texttt{LICENSE-DOCS-CC-BY-4.0}).
+\natavail{AI assistance and affiliation disclaimer}{This software, proof library, and manuscript were developed with AI assistance from Gemini~4 Neon~xHigh; every mathematical theorem, SMT witness, emitted Lean~4.37.0 proof object, benchmark statistic, and verification test was independently machine-checked by the author on CPU. This work is independent research by Jordan~D.\ Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. This manuscript is a self-published independent preprint; any references to Gemini or Google products denote third-party tools used or evaluated, and all trademarks belong to their respective owners.}
+\end{naturemethods}
 
-\paragraph{AI Assistance Disclosure and Non-Affiliation Disclaimer.}
-This software, proof library, and monograph were developed with AI assistance from \textbf{Gemini~4 Neon~xHigh}; every mathematical theorem, SMT witness, emitted Lean~4.37.0 proof object, benchmark statistic, and verification test was independently machine-checked on CPU. This work is independent research by Jordan~D.~Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google~LLC, Google~DeepMind, or Alphabet~Inc.
-
-{\small
+{\footnotesize
 \bibliographystyle{plain}
 \bibliography{references}
 }
 
+\balance
 \end{document}
