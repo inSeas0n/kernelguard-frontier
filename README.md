@@ -23,7 +23,7 @@
 
 **3-Stage Zero-TCB Formal Verifier for CUDA & Async PTX Kernels (`CGO_ENABLED=0` Go `DRed-HB` + Parametric `Z3` + Pure-`Init` Lean 4.37.0, Strictly `0 B` GPU)**
 
-Author: **Jordan D. Endres** (`Independent Researcher`, ORCID [0009-0007-1081-324X](https://orcid.org/0009-0007-1081-324X), [jordanendres.com](https://jordanendres.com))
+Author: **Jordan D. Endres** (`Independent Researcher`, ORCID [0009-0007-1081-324X](https://orcid.org/0009-0007-1081-324X), [jordanendres.com](https://jordanendres.com)) · **Technical Monograph (v1.0.0):** [PDF Preprint](https://github.com/inSeas0n/kernelguard-frontier/releases/download/v1.0.0/kernelguard-frontier-v1.0.0.pdf) · [LaTeX Source](paper/main.tex)
 
 > **Affiliation Disclaimer:** This work is independent research by Jordan D. Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, or Alphabet Inc. Any references to Gemini or Google products denote third-party tools used or evaluated; all trademarks belong to their respective owners.
 
@@ -85,8 +85,8 @@ All results below are pinned by SHA-256 in `bench/sealed_manifest.json` (`ba1176
 | **Cohort B (`6` canonical `sm_80..100` async templates)** | **`6 / 6` `SAFE`** (`cp.async.wait_group (S-2)`, `mbarrier` ring, `fence.proxy.async`, `__shfl_xor_sync` butterfly) |
 | **Cohort C (`13` adversarial bug classes + `1` fail-closed probe)** | **`13 / 13` `UNSAFE` (`100.0%` catch rate, `0` FN)** + **`1 / 1` `UNSUPPORTED_FAIL_CLOSED`** |
 | **Combined Confusion Matrix (`A+B+C`, `42` kernels)** | **`TP = 14, FP = 0, TN = 28, FN = 0`** (`100.0%` precision, `100.0%` catch, `100.0%` Go-Z3 parity, **`42 / 42` zero-axiom Lean 4.37.0 certs verified**) |
-| **Per-Kernel Latency (`p50` / `p95`)** | Go `DRed-HB`: **`1.30 ms`** / `7.69 ms` · Z3 SMT: **`13.23 ms`** / `63.80 ms` · Standalone Lean 4.37.0 cert: **`404.4 ms`** / `565.9 ms` (`max 654.1 ms`) |
-| **`DRed-HB` Incremental Retraction (`100` traj × `20` edits, `n_boot = 5,000`)** | **`192.8 ns`** vs. `7,150.1 ns` rebuild (`p50`) -> **`32.8x` paired `p50` speedup** (`95% CI [30.6x, 36.0x]`), **`262.6x` `p95` speedup**, **`0` ghost HB edges**, `100%` exact parity |
+| **Per-Kernel Latency (`p50` / `p95`)** | Go `DRed-HB`: **`1.57 ms`** / `8.25 ms` · Z3 SMT: **`14.89 ms`** / `49.97 ms` · Standalone Lean 4.37.0 cert: **`450.3 ms`** / `542.4 ms` (`max 594.8 ms`) |
+| **`DRed-HB` Incremental Retraction (`100` traj × `20` edits, `n_boot = 5,000`)** | **`217.3 ns`** vs. `7,060.7 ns` rebuild (`p50`) -> **`35.4x` paired `p50` speedup** (`95% CI [31.5x, 38.3x]`), **`258.0x` `p95` speedup**, **`0` ghost HB edges**, `100%` exact parity |
 
 ---
 
@@ -110,4 +110,5 @@ uv run --no-sync python -m pytest -v
 
 - **Code (`go/`, `src/`, `bench/*.py`, `tests/`):** `MIT` (verbatim SPDX in [LICENSE](LICENSE)).
 - **Formal Proofs, Certificates & Sealed Audit Data (`lean/`, `bench/certs/`, `bench/*.json`):** `CC0-1.0` (verbatim SPDX in [LICENSE-DATA-CC0](LICENSE-DATA-CC0)).
+- **Technical Monograph & Paper Sources (`paper/`):** `CC-BY-4.0` (verbatim SPDX in [LICENSE-DOCS-CC-BY-4.0](LICENSE-DOCS-CC-BY-4.0)).
 - **AI Assistance Disclosure:** Developed with AI assistance from **Gemini 4 Neon xHigh**; all mathematical theorems, SMT witnesses, emitted Lean 4.37.0 proof objects, and Go/Python verification tests were machine-checked independently on CPU.

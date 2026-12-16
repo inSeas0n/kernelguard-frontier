@@ -1,0 +1,98 @@
+% SPDX-License-Identifier: CC-BY-4.0
+% References for KernelGuard v1.0.0 Technical Monograph
+
+@inproceedings{betts2012gpuverify,
+  author    = {Betts, Adam and Chong, Nathan and Donaldson, Alastair F. and Qadeer, Shaz and Thomson, Paul},
+  title     = {{GPUVerify}: A Verifier for {GPU} Kernels},
+  booktitle = {Proceedings of the {ACM} International Conference on Object Oriented Programming Systems Languages and Applications ({OOPSLA})},
+  pages     = {113--132},
+  year      = {2012},
+  publisher = {ACM},
+  doi       = {10.1145/2384616.2384625}
+}
+
+@inproceedings{cogumbreiro2021faial,
+  author    = {Cogumbreiro, Tiago and Lange, Julien and Liew Zhen Rong, Dennis and Zicarelli, Hannah},
+  title     = {Checking Data-Race Freedom of {GPU} Kernels, Compositionally},
+  booktitle = {Computer Aided Verification ({CAV} 2021)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {12759},
+  pages     = {403--426},
+  year      = {2021},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-030-81685-8_19}
+}
+
+@inproceedings{demoura2008z3,
+  author    = {de Moura, Leonardo and Bj{\o}rner, Nikolaj},
+  title     = {{Z3}: An Efficient {SMT} Solver},
+  booktitle = {Tools and Algorithms for the Construction and Analysis of Systems ({TACAS} 2008)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {4963},
+  pages     = {337--340},
+  year      = {2008},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-540-78800-3_24}
+}
+
+@inproceedings{demoura2021lean4,
+  author    = {de Moura, Leonardo and Ullrich, Sebastian},
+  title     = {The {Lean} 4 Theorem Prover and Programming Language},
+  booktitle = {Automated Deduction -- {CADE} 28},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {12699},
+  pages     = {625--635},
+  year      = {2021},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-030-79876-5_37}
+}
+
+@inproceedings{gupta1993dred,
+  author    = {Gupta, Ashish and Mumick, Inderpal Singh and Subrahmanian, V. S.},
+  title     = {Maintaining Views Incrementally},
+  booktitle = {Proceedings of the 1993 {ACM} {SIGMOD} International Conference on Management of Data ({SIGMOD} '93)},
+  pages     = {157--166},
+  year      = {1993},
+  publisher = {ACM},
+  doi       = {10.1145/170035.170066}
+}
+
+@inproceedings{lustig2019ptx,
+  author    = {Lustig, Daniel and Sahasrabuddhe, Sameer and Giroux, Olivier},
+  title     = {A Formal Analysis of the {NVIDIA} {PTX} Memory Consistency Model},
+  booktitle = {Proceedings of the Twenty-Fourth International Conference on Architectural Support for Programming Languages and Operating Systems ({ASPLOS} 2019)},
+  pages     = {257--270},
+  year      = {2019},
+  publisher = {ACM},
+  doi       = {10.1145/3297858.3304043}
+}
+
+@manual{nvidia2025ptx,
+  author       = {{NVIDIA Corporation}},
+  title        = {{PTX} Parallel Thread Execution {ISA} Reference Manual},
+  organization = {NVIDIA Corporation},
+  year         = {2025},
+  note         = {Sections 9.7.10.28 (\texttt{cp.async}) and 9.7.12 (\texttt{mbarrier} and \texttt{fence.proxy.async})}
+}
+
+@misc{wu2026sentryward,
+  author       = {Wu, Mengdi and Vennam, Sreeram and Mell, Stephen and Zhou, Ziwei and Kadam, Advay and Cheng, Xinhao and Costa, Francois and Aiken, Alex and Padon, Oded and Jia, Zhihao},
+  title        = {{SentryWard}: Formal Verification of Warp-Specialized {GPU} Kernels},
+  howpublished = {arXiv:2611.33817},
+  year         = {2026}
+}
+
+@misc{yang2026tensorrace,
+  author       = {Yang, Ganxiang and Rong, Yi and Qiang, Wei and Gu, Ronghui},
+  title        = {{TensorRace}: Verifying Data-Race Freedom of Modern {GPU} Kernels},
+  howpublished = {arXiv:2612.03145},
+  year         = {2026}
+}
+
+@misc{endres2026kernelguard,
+  author       = {Endres, Jordan D.},
+  title        = {{KernelGuard} v1.0.0: Proof-Carrying Warp-Specialized and Asynchronous {GPU} Kernel Verifier},
+  howpublished = {Zenodo software and formal-proof archive, \url{https://doi.org/10.5281/zenodo.25271728}},
+  year         = {2026},
+  note         = {Concept DOI: \texttt{10.5281/zenodo.25271727}; source repository \url{https://github.com/inSeas0n/kernelguard-frontier}}
+}
