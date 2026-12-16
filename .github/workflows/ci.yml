@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   verify-all-cpu:
@@ -15,10 +16,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Verify LF Endings & SHA256SUMS.txt
+        run: |
+          sha256sum -c SHA256SUMS.txt
+
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.24"
+          go-version-file: go/go.mod
 
       - name: Setup Lean 4.37.0 (elan)
         run: |
@@ -28,7 +33,7 @@ jobs:
       - name: Setup uv & Python
         uses: astral-sh/setup-uv@v5
         with:
-          python-version: "3.13"
+          python-version: "3.14"
 
       - name: Verify Lean 4.37.0 Pure-Init T1-T4 Tower & Axiom Gate
         run: |
