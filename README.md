@@ -74,7 +74,7 @@ receipts = verify_file("my_kernel.cu", emit_lean_dir="certs/")
 
 ## Sealed Phase-0 & Phase-1 Verification Results (`0 B` GPU)
 
-All results below are pinned by SHA-256 in `bench/sealed_manifest.json` (`ccdd11df97553ea4f62b10a9b3ed5cd0564f21fb9784c8a0059f4186d8d2bfbe`, `manifest_verified_zero_drift: true`) over self-contained repo-relative snapshots (`bench/cohort_a_snapshots/`, `bench/templates/`) and recorded in `bench/phase1_audit_results.json` and `bench/dred_retract_bench.json`:
+All results below are pinned by SHA-256 in `bench/sealed_manifest.json` (`ba11767cde2a447a2b7dea9d2db10acb8c093947ff36828ef08b590634d9c7dd`, `manifest_verified_zero_drift: true`) over self-contained repo-relative snapshots (`bench/cohort_a_snapshots/`, `bench/templates/`) and recorded in `bench/phase1_audit_results.json` and `bench/dred_retract_bench.json`:
 
 | Verification Axis | Measured Outcome |
 | :--- | :--- |

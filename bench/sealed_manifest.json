@@ -1,7 +1,7 @@
 {
   "schema_version": "kernelguard-manifest-v1",
-  "sealed_utc": "2026-12-16T05:47:47.919811+00:00",
-  "manifest_sha256": "ccdd11df97553ea4f62b10a9b3ed5cd0564f21fb9784c8a0059f4186d8d2bfbe",
+  "sealed_utc": "2026-12-16T05:57:38.900474+00:00",
+  "manifest_sha256": "ba11767cde2a447a2b7dea9d2db10acb8c093947ff36828ef08b590634d9c7dd",
   "file_count": 25,
   "kernel_count": 43,
   "files": [
@@ -80,8 +80,8 @@
     },
     {
       "path": "bench/templates/cohort_b/b1_cp_async_s2_gemm.cu",
-      "sha256": "039c71b01178c2293b002256636f0708ac4bb277f5b057b77ceea6afdd1b6aa2",
-      "size_bytes": 949,
+      "sha256": "f2cbfb3b0151364f1576027742f0ece938b9a8e887a95f21611112cebeabb794",
+      "size_bytes": 924,
       "cohorts": [
         "B"
       ],
@@ -91,8 +91,8 @@
     },
     {
       "path": "bench/templates/cohort_b/b2_cp_async_s3_wait_group1.cu",
-      "sha256": "e1c1843884d0802aaa470e8de67b5beaf4b4b3b3168352710c9b1bfaa573b2dc",
-      "size_bytes": 949,
+      "sha256": "7eff6bc3572eebf62ce0138d63338380cbf2a59e9dc35dda5af1994ac440d613",
+      "size_bytes": 924,
       "cohorts": [
         "B"
       ],
@@ -102,8 +102,8 @@
     },
     {
       "path": "bench/templates/cohort_b/b3_cp_async_s4_wait_group2.cu",
-      "sha256": "8422d170d33ecc92f23d40c33c21dedf2042f936943c2f35feffcc529cc32a02",
-      "size_bytes": 1011,
+      "sha256": "54e2ad4fdd63f3f0d38b08f470a54510334d9762b188ab8f9690b16ef0730121",
+      "size_bytes": 985,
       "cohorts": [
         "B"
       ],
@@ -113,8 +113,8 @@
     },
     {
       "path": "bench/templates/cohort_b/b4_mbarrier_ring_s3_ws.cu",
-      "sha256": "8d9d28aa000154de8f4e39770be8ce3504886b3c2367aa43a7893405fee5b55e",
-      "size_bytes": 1727,
+      "sha256": "6c3a90a60e01eae9e48039bca4c9167f532a671c84502b0abf74d98e03cb8bea",
+      "size_bytes": 1690,
       "cohorts": [
         "B"
       ],
@@ -124,8 +124,8 @@
     },
     {
       "path": "bench/templates/cohort_b/b5_fence_proxy_async_tma_handoff.cu",
-      "sha256": "2c91fd929944ddb8d4e4c85b9efb89d9b32f672d069d11e2bc528d03371495af",
-      "size_bytes": 1140,
+      "sha256": "fdd9424516b7d3a5163d46d7cc73c689c7c1d53a537843e1f5c46ba30628a77f",
+      "size_bytes": 1114,
       "cohorts": [
         "B"
       ],
@@ -135,8 +135,8 @@
     },
     {
       "path": "bench/templates/cohort_b/b6_subwarp_shfl_xor_butterfly.cu",
-      "sha256": "2ba044c6849c0c7e6b8343172354477a3609ce0cf39af197ceea5f386c7c6f41",
-      "size_bytes": 975,
+      "sha256": "414029e523d4874f4dfe363be811f72aacdaf56a95bc7e5674f37c677f8ad254",
+      "size_bytes": 945,
       "cohorts": [
         "B"
       ],
@@ -146,8 +146,8 @@
     },
     {
       "path": "bench/templates/cohort_c/c01_missing_raw_syncthreads.cu",
-      "sha256": "0ed0431fc3b03af2084db2fbc6db911541bbb2c80a476a0bd079c3985f1e5bc3",
-      "size_bytes": 620,
+      "sha256": "53e2bda528b0b6c3e927139ac0bcfc0bbbda00e40560646e787448b5d0b42a05",
+      "size_bytes": 601,
       "cohorts": [
         "C"
       ],
@@ -157,8 +157,8 @@
     },
     {
       "path": "bench/templates/cohort_c/c02_missing_loop_carry_war_syncthreads.cu",
-      "sha256": "8e9055faa58d54ef6835c4bfa1801624942d55806166a87fbb9b8e64f555185a",
-      "size_bytes": 650,
+      "sha256": "4dd131c752d6441b9e60e2e2d565dda178453fbb387f283388661b0d97602e5b",
+      "size_bytes": 631,
       "cohorts": [
         "C"
       ],
@@ -168,8 +168,8 @@
     },
     {
       "path": "bench/templates/cohort_c/c03_warp_divergent_early_return_deadlock.cu",
-      "sha256": "8a55a4da03229b78d4929ee0a3dc845fb92c7ac0b8f6971a57a0ae37b344a81b",
-      "size_bytes": 584,
+      "sha256": "a81028bc9dc78290939fab815d1a16fffe250f4bc227d40af4592bc045ad3758",
+      "size_bytes": 568,
       "cohorts": [
         "C"
       ],
@@ -179,8 +179,8 @@
     },
     {
       "path": "bench/templates/cohort_c/c04_cp_async_wait_group_off_by_one.cu",
-      "sha256": "9f4252eeb29cbdb9c1ea2c995f28174dc9f59ed9b3c0327ce9a28998b12aa48a",
-      "size_bytes": 998,
+      "sha256": "bc348d5e18f363dcf39dfa67ce2e41118346c700a432c844e7669b583235a94b",
+      "size_bytes": 974,
       "cohorts": [
         "C"
       ],
@@ -190,8 +190,8 @@
     },
     {
       "path": "bench/templates/cohort_c/c05_missing_cp_async_commit_group.cu",
-      "sha256": "d8f6c7a89bbb399002f5c8506921cd19e3acc689866bd56658d9dc77e86cbc23",
-      "size_bytes": 921,
+      "sha256": "c754ce92027c76c90bc33afd9a5051d4df32463ba0404aea2936c7d43d4a162c",
+      "size_bytes": 897,
       "cohorts": [
         "C"
       ],
@@ -201,8 +201,8 @@
     },
     {
       "path": "bench/templates/cohort_c/c06_circular_ring_premature_reuse.cu",
-      "sha256": "dd476db333f3387721200a4112ad6120c1357f9b55a0170b7e29c87223f3b164",
-      "size_bytes": 1764,
+      "sha256": "377c071728100f2642ed7bec74d76a6b7cc4ac3ccb098e224f08fa01fce6aa7b",
+      "size_bytes": 1727,
       "cohorts": [
         "C"
       ],
@@ -212,8 +212,8 @@
     },
     {
       "path": "bench/templates/cohort_c/c07_stale_mbarrier_parity_wrap.cu",
-      "sha256": "34e255546b37dd61137a02054ed4529a2d36c874f7ca2db622f428ac4270cd3c",
-      "size_bytes": 1666,
+      "sha256": "9089a438ea56b8b5e71abef985926ab588cd0d4fe6ada3cfc60f01d308b19626",
+      "size_bytes": 1633,
       "cohorts": [
         "C"
       ],
@@ -223,8 +223,8 @@
     },
     {
       "path": "bench/templates/cohort_c/c08_mbarrier_expect_tx_mismatch.cu",
-      "sha256": "c428ba6f48993b4b2618fef11e5f35963b4496178d7cee5753326fdb59418222",
-      "size_bytes": 1734,
+      "sha256": "81d3dee033d55b72ca960fbaca65e0f3968573923ca567b90184cc4281a2aa0a",
+      "size_bytes": 1697,
       "cohorts": [
         "C"
       ],
@@ -234,8 +234,8 @@
     },
     {
       "path": "bench/templates/cohort_c/c09_missing_fence_proxy_async.cu",
-      "sha256": "d1355e7e3ba8eedd94ef63a36b8f762675d96428d3bf8e556f20d3e8d7c2d795",
-      "size_bytes": 1149,
+      "sha256": "e7aaacae738964bc14c5461c2f6e01f0429f04d9da037a95b9a5635936aca609",
+      "size_bytes": 1123,
       "cohorts": [
         "C"
       ],
@@ -245,8 +245,8 @@
     },
     {
       "path": "bench/templates/cohort_c/c10_dynamic_smem_overlap.cu",
-      "sha256": "1c71e32cacc7e3591a9c067927229facbf844b02a516165fa2f2c61f90425a8a",
-      "size_bytes": 889,
+      "sha256": "42b30240e42b1322b20a6a0e07a6490ea7dd0d050d2fbf9495ab14400a201a34",
+      "size_bytes": 864,
       "cohorts": [
         "C"
       ],
@@ -256,8 +256,8 @@
     },
     {
       "path": "bench/templates/cohort_c/c11_partial_mask_shfl_divergence.cu",
-      "sha256": "747d7eaa2aafba764ea0d86f1da9df9bf09fba28a1f19e5febb85207122e0a25",
-      "size_bytes": 527,
+      "sha256": "551110b7c7557294e490396b45c0e71e810d1b832b4632ac0fea64a091858ea6",
+      "size_bytes": 515,
       "cohorts": [
         "C"
       ],
@@ -267,8 +267,8 @@
     },
     {
       "path": "bench/templates/cohort_c/c12_splitk_nonatomic_epilogue.cu",
-      "sha256": "e1229719019e2a3c61874b45d6e9001a740eebc143b83f9d902d270fd06a37a3",
-      "size_bytes": 715,
+      "sha256": "28b0e580667686026d1cb53d21c748ad2d5d02db213b2745212f7a59920adca3",
+      "size_bytes": 694,
       "cohorts": [
         "C"
       ],
@@ -278,8 +278,8 @@
     },
     {
       "path": "bench/templates/cohort_c/c13_butterfly_missing_bar1_war.cu",
-      "sha256": "f8893c52eb6fd807d8df861a6874c1827a3fd350998626336d047978c5e5084f",
-      "size_bytes": 797,
+      "sha256": "a7d10e694fef85cee82ddf711de8a6d59e26d1610351e29fc05e5a4464fc2391",
+      "size_bytes": 777,
       "cohorts": [
         "C"
       ],
@@ -289,8 +289,8 @@
     },
     {
       "path": "bench/templates/cohort_c/c14_unsupported_fail_closed.cu",
-      "sha256": "e9b87b74a7f9e2f48694245992a17af05d1a9387587c9faf3131a38ac3760c66",
-      "size_bytes": 424,
+      "sha256": "bc289017e18572bccdbe59c20d0e43daf947be8e2dc77d4ebb1c4201590d60cf",
+      "size_bytes": 412,
       "cohorts": [
         "FAIL_CLOSED"
       ],
