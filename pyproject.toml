@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kernelguard"]
+
+[project]
+name = "kernelguard-frontier"
+version = "1.0.0"
+description = "Proof-Carrying Warp-Specialized & Async GPU Kernel Verifier (Pure-Init Lean 4.37.0 + Zero-Dep Go DRed-HB + Z3 Parametric SMT)"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "z3-solver>=4.13.0",
+]
+
+[project.scripts]
+kernelguard = "kernelguard.cli:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ty.environment]
+extra-paths = ["src"]

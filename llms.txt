@@ -1,0 +1,15 @@
+# KernelGuard (`inSeas0n/kernelguard-frontier`, v1.0.0)
+> Proof-Carrying Warp-Specialized & Async GPU Kernel Verifier (Zero-Dep Go `DRed-HB` + Parametric `Z3` + Pure-`Init` Lean 4.37.0, Strictly `0 B` GPU). Independent research by Jordan D. Endres (ORCID `0009-0007-1081-324X`, https://jordanendres.com); not affiliated with or endorsed by Google LLC or Google DeepMind.
+
+## Core Entrypoints
+- [README.md](README.md): Quickstart, 1-line `guard_cuda_source` compile gate, CLI reference, and sealed Phase-0/1 tables.
+- [src/kernelguard/shim.py](src/kernelguard/shim.py): Drop-in Python/NVRTC/PyTorch/CuPy verification shim (`guard_cuda_source`, `verify_file`, `verify_cuda_source`).
+- [src/kernelguard/cli.py](src/kernelguard/cli.py): Packaged CLI (`kernelguard verify <file.cu> [--emit-lean DIR] [--json]`, `kernelguard audit-summary`).
+- [go/cmd/kernelguard/main.go](go/cmd/kernelguard/main.go): Zero-dep Go (`CGO_ENABLED=0`) CUDA/PTX lifter, `DRed-HB` engine, and zero-axiom Lean 4.37.0 emitter.
+- [lean/VerifyAxioms.lean](lean/VerifyAxioms.lean): Pure-`Init` Lean 4.37.0 meta-theory (`32/32` theorems across `T1`-`T4`, `9/9` failing `lean/neg/*.lean` controls).
+- [bench/phase1_audit_results.json](bench/phase1_audit_results.json): Sealed `42/42` Cohort A+B+C audit (`TP=14, FP=0, TN=28, FN=0`, `42/42` zero-axiom Lean certs, `32.8x` p50 `DRed-HB` speedup).
+
+## Reproducible Verification (`0 B` GPU)
+- `CGO_ENABLED=0 go -C go test -v ./...`
+- `lake -d lean build && lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean`
+- `uv sync --extra dev && uv run --no-sync python -m pytest -v`

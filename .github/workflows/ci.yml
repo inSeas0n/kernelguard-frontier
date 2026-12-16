@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify-all-cpu:
+    runs-on: ubuntu-latest
+    env:
+      CUDA_VISIBLE_DEVICES: "-1"
+      CGO_ENABLED: "0"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Setup Lean 4.37.0 (elan)
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.37.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Setup uv & Python
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - name: Verify Lean 4.37.0 Pure-Init T1-T4 Tower & Axiom Gate
+        run: |
+          lake -d lean build
+          lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean
+
+      - name: Verify Zero-Dep Go DRed-HB, Lifter & Zero-Axiom Lean Emitter
+        run: |
+          go -C go build -trimpath -o kernelguard ./cmd/kernelguard
+          go -C go test -v ./...
+
+      - name: Verify Python Z3 Oracle, 3-Cohort Pipeline, Drop-In Shim & Lint
+        run: |
+          uv sync --extra dev
+          uv run --no-sync ruff check src tests bench
+          uv run --no-sync python -m pytest -v
+          uv run --no-sync kernelguard audit-summary

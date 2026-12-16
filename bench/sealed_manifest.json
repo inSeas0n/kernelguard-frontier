@@ -1,0 +1,302 @@
+{
+  "schema_version": "kernelguard-manifest-v1",
+  "sealed_utc": "2026-12-16T05:47:47.919811+00:00",
+  "manifest_sha256": "ccdd11df97553ea4f62b10a9b3ed5cd0564f21fb9784c8a0059f4186d8d2bfbe",
+  "file_count": 25,
+  "kernel_count": 43,
+  "files": [
+    {
+      "path": "bench/cohort_a_snapshots/Cone-RaBitQ/cone_golay_sm89.cu",
+      "sha256": "aa908c8f5de69e4e205002349abe4a76af300a2b3c6383ffa7503f256db41f28",
+      "size_bytes": 23222,
+      "cohorts": [
+        "A"
+      ],
+      "kernels": [
+        "k_lop3_g24_parity_32x",
+        "k_cone_g24_050b_scan",
+        "k_cone_leech_075b_scan",
+        "k_cone_2xgolay_100b_scan",
+        "k_cone_progressive_stage1_compact"
+      ]
+    },
+    {
+      "path": "bench/cohort_a_snapshots/SphereLUT/spherelut_sm89_decode.cu",
+      "sha256": "b158e8dca48c421d5b40748cab3e83aa9f58ae4ca26aee6f26d8e9a493bb0a07",
+      "size_bytes": 179252,
+      "cohorts": [
+        "A"
+      ],
+      "kernels": [
+        "rmsnorm_f32_kernel",
+        "build_lut_generic_f32_kernel",
+        "gemv_ms8d_g128_kernel"
+      ]
+    },
+    {
+      "path": "bench/cohort_a_snapshots/SphereLUT/spherelut_sm89_kernels.cu",
+      "sha256": "554882dc4396c0b5a6956be55ae30e9b0892be99551ccbb4813eee38907a9b3e",
+      "size_bytes": 56603,
+      "cohorts": [
+        "A"
+      ],
+      "kernels": [
+        "int4_dequant_gemv_sm89",
+        "spherelut_2b_warpshfl_wide_sm89",
+        "spherelut_2b_warpshfl_narrowk32_sm89",
+        "spherelut_2b_warpshfl_narrowk16_sm89",
+        "spherelut_2b_warpshfl_batch4_sm89",
+        "nr16_kstage_smem128_i8_sm89",
+        "fused_silu_fwht_k4lut_pass1_sm89",
+        "mips_05b_lmhead_stage1_sm89",
+        "fp16_flashdecode_attn_split_sm89"
+      ]
+    },
+    {
+      "path": "bench/cohort_a_snapshots/ez-lattice/ez_lattice_sm89.cu",
+      "sha256": "9b259e20d6aee3701cc583e13d843840b0d154df1912133d2491a40f3d231885",
+      "size_bytes": 38368,
+      "cohorts": [
+        "A"
+      ],
+      "kernels": [
+        "k_ez_score_byte_lut16",
+        "k_ez_compact_survivors",
+        "k_ez_kv_fused_attn_decode"
+      ]
+    },
+    {
+      "path": "bench/cohort_a_snapshots/relu-cone-packing/relu_cone_sm89.cu",
+      "sha256": "d0fa256e89b36512d3761c70a72e9733979610a6601d15c62288e7ecd5241465",
+      "size_bytes": 9189,
+      "cohorts": [
+        "A"
+      ],
+      "kernels": [
+        "fused_jumprelu_encode_sm89",
+        "fused_batchtopk_encode_sm89",
+        "asym_cone_grad_tile_sm89"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_b/b1_cp_async_s2_gemm.cu",
+      "sha256": "039c71b01178c2293b002256636f0708ac4bb277f5b057b77ceea6afdd1b6aa2",
+      "size_bytes": 949,
+      "cohorts": [
+        "B"
+      ],
+      "kernels": [
+        "cp_async_s2_gemm_sm80"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_b/b2_cp_async_s3_wait_group1.cu",
+      "sha256": "e1c1843884d0802aaa470e8de67b5beaf4b4b3b3168352710c9b1bfaa573b2dc",
+      "size_bytes": 949,
+      "cohorts": [
+        "B"
+      ],
+      "kernels": [
+        "cp_async_s3_wait_group1_sm89"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_b/b3_cp_async_s4_wait_group2.cu",
+      "sha256": "8422d170d33ecc92f23d40c33c21dedf2042f936943c2f35feffcc529cc32a02",
+      "size_bytes": 1011,
+      "cohorts": [
+        "B"
+      ],
+      "kernels": [
+        "cp_async_s4_wait_group2_sm89"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_b/b4_mbarrier_ring_s3_ws.cu",
+      "sha256": "8d9d28aa000154de8f4e39770be8ce3504886b3c2367aa43a7893405fee5b55e",
+      "size_bytes": 1727,
+      "cohorts": [
+        "B"
+      ],
+      "kernels": [
+        "mbarrier_ring_s3_ws_sm90"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_b/b5_fence_proxy_async_tma_handoff.cu",
+      "sha256": "2c91fd929944ddb8d4e4c85b9efb89d9b32f672d069d11e2bc528d03371495af",
+      "size_bytes": 1140,
+      "cohorts": [
+        "B"
+      ],
+      "kernels": [
+        "fence_proxy_async_handoff_sm100"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_b/b6_subwarp_shfl_xor_butterfly.cu",
+      "sha256": "2ba044c6849c0c7e6b8343172354477a3609ce0cf39af197ceea5f386c7c6f41",
+      "size_bytes": 975,
+      "cohorts": [
+        "B"
+      ],
+      "kernels": [
+        "subwarp_shfl_xor_butterfly_sm89"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_c/c01_missing_raw_syncthreads.cu",
+      "sha256": "0ed0431fc3b03af2084db2fbc6db911541bbb2c80a476a0bd079c3985f1e5bc3",
+      "size_bytes": 620,
+      "cohorts": [
+        "C"
+      ],
+      "kernels": [
+        "bug_missing_raw_syncthreads"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_c/c02_missing_loop_carry_war_syncthreads.cu",
+      "sha256": "8e9055faa58d54ef6835c4bfa1801624942d55806166a87fbb9b8e64f555185a",
+      "size_bytes": 650,
+      "cohorts": [
+        "C"
+      ],
+      "kernels": [
+        "bug_missing_loop_carry_war"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_c/c03_warp_divergent_early_return_deadlock.cu",
+      "sha256": "8a55a4da03229b78d4929ee0a3dc845fb92c7ac0b8f6971a57a0ae37b344a81b",
+      "size_bytes": 584,
+      "cohorts": [
+        "C"
+      ],
+      "kernels": [
+        "bug_warp_divergent_deadlock"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_c/c04_cp_async_wait_group_off_by_one.cu",
+      "sha256": "9f4252eeb29cbdb9c1ea2c995f28174dc9f59ed9b3c0327ce9a28998b12aa48a",
+      "size_bytes": 998,
+      "cohorts": [
+        "C"
+      ],
+      "kernels": [
+        "bug_cp_async_wait_group_off_by_one"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_c/c05_missing_cp_async_commit_group.cu",
+      "sha256": "d8f6c7a89bbb399002f5c8506921cd19e3acc689866bd56658d9dc77e86cbc23",
+      "size_bytes": 921,
+      "cohorts": [
+        "C"
+      ],
+      "kernels": [
+        "bug_missing_cp_async_commit"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_c/c06_circular_ring_premature_reuse.cu",
+      "sha256": "dd476db333f3387721200a4112ad6120c1357f9b55a0170b7e29c87223f3b164",
+      "size_bytes": 1764,
+      "cohorts": [
+        "C"
+      ],
+      "kernels": [
+        "bug_circular_ring_premature_reuse"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_c/c07_stale_mbarrier_parity_wrap.cu",
+      "sha256": "34e255546b37dd61137a02054ed4529a2d36c874f7ca2db622f428ac4270cd3c",
+      "size_bytes": 1666,
+      "cohorts": [
+        "C"
+      ],
+      "kernels": [
+        "bug_stale_mbarrier_parity_wrap"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_c/c08_mbarrier_expect_tx_mismatch.cu",
+      "sha256": "c428ba6f48993b4b2618fef11e5f35963b4496178d7cee5753326fdb59418222",
+      "size_bytes": 1734,
+      "cohorts": [
+        "C"
+      ],
+      "kernels": [
+        "bug_mbarrier_expect_tx_mismatch"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_c/c09_missing_fence_proxy_async.cu",
+      "sha256": "d1355e7e3ba8eedd94ef63a36b8f762675d96428d3bf8e556f20d3e8d7c2d795",
+      "size_bytes": 1149,
+      "cohorts": [
+        "C"
+      ],
+      "kernels": [
+        "bug_missing_fence_proxy_async"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_c/c10_dynamic_smem_overlap.cu",
+      "sha256": "1c71e32cacc7e3591a9c067927229facbf844b02a516165fa2f2c61f90425a8a",
+      "size_bytes": 889,
+      "cohorts": [
+        "C"
+      ],
+      "kernels": [
+        "bug_dynamic_smem_overlap"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_c/c11_partial_mask_shfl_divergence.cu",
+      "sha256": "747d7eaa2aafba764ea0d86f1da9df9bf09fba28a1f19e5febb85207122e0a25",
+      "size_bytes": 527,
+      "cohorts": [
+        "C"
+      ],
+      "kernels": [
+        "bug_partial_mask_shfl_divergence"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_c/c12_splitk_nonatomic_epilogue.cu",
+      "sha256": "e1229719019e2a3c61874b45d6e9001a740eebc143b83f9d902d270fd06a37a3",
+      "size_bytes": 715,
+      "cohorts": [
+        "C"
+      ],
+      "kernels": [
+        "bug_splitk_nonatomic_epilogue"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_c/c13_butterfly_missing_bar1_war.cu",
+      "sha256": "f8893c52eb6fd807d8df861a6874c1827a3fd350998626336d047978c5e5084f",
+      "size_bytes": 797,
+      "cohorts": [
+        "C"
+      ],
+      "kernels": [
+        "bug_butterfly_missing_bar1_war"
+      ]
+    },
+    {
+      "path": "bench/templates/cohort_c/c14_unsupported_fail_closed.cu",
+      "sha256": "e9b87b74a7f9e2f48694245992a17af05d1a9387587c9faf3131a38ac3760c66",
+      "size_bytes": 424,
+      "cohorts": [
+        "FAIL_CLOSED"
+      ],
+      "kernels": [
+        "probe_unsupported_fail_closed"
+      ]
+    }
+  ]
+}

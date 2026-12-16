@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use KernelGuard or its Lean 4.37.0 proofs/certificates, please cite this work."
+title: "KernelGuard: Proof-Carrying Warp-Specialized & Async GPU Kernel Verifier (Go DRed-HB + Z3 + Pure-Init Lean 4.37.0)"
+version: "1.0.0"
+date-released: "2026-12-15"
+type: software
+authors:
+  - family-names: "Endres"
+    given-names: "Jordan D."
+    orcid: "https://orcid.org/0009-0007-1081-324X"
+    email: "jdendres93@gmail.com"
+url: "https://jordanendres.com"
+repository-code: "https://github.com/inSeas0n/kernelguard-frontier"
+license:
+  - MIT
+  - CC0-1.0
+keywords:
+  - gpu-verification
+  - cuda
+  - lean4
+  - z3
+  - formal-verification
+  - happens-before
+  - mbarrier
+  - cp-async

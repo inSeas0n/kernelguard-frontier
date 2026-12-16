@@ -1,0 +1,24 @@
+name = "KernelGuard"
+version = "0.1.0"
+defaultTargets = [
+  "OccursPhaseAndMBarrier",
+  "CircularBufferAndCpAsync",
+  "HappensBeforeAndDRedSoundness",
+  "SmemSlicingAndButterflyDRF",
+  "VerifyAxioms"
+]
+
+[[lean_lib]]
+name = "OccursPhaseAndMBarrier"
+
+[[lean_lib]]
+name = "CircularBufferAndCpAsync"
+
+[[lean_lib]]
+name = "HappensBeforeAndDRedSoundness"
+
+[[lean_lib]]
+name = "SmemSlicingAndButterflyDRF"
+
+[[lean_lib]]
+name = "VerifyAxioms"
