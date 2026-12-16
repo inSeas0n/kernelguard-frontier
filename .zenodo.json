@@ -3,7 +3,7 @@
   "upload_type": "software",
   "version": "1.0.0",
   "publication_date": "2026-12-15",
-  "license": "mit",
+  "license": "MIT",
   "access_right": "open",
   "description": "3-Stage Proof-Carrying Warp-Specialized & Async GPU Kernel Verifier (zero-dep Go CGO_ENABLED=0 DRed-HB incremental happens-before + parametric Z3 SMT oracle + standalone zero-axiom Pure-Init Lean 4.37.0 certificates, 0 B GPU). Includes 32/32 T1-T4 Lean meta-theory theorems, 9/9 failing negative controls, 42/42 zero-axiom per-kernel certificates across 23 real sm_89 kernels, 6 async templates, and 13 adversarial bug classes (100% catch rate, 0 FN, 32.8x p50 / 262.6x p95 DRed-HB speedup, 0 ghost edges), plus a 1-line Python/NVRTC drop-in compile gate. Hybrid licensing: MIT (code), CC0-1.0 (Lean proofs, certificates, and sealed audit data). Independent research by Jordan D. Endres; not affiliated with or endorsed by Google LLC or Google DeepMind.",
   "creators": [

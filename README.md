@@ -1,4 +1,23 @@
-# KernelGuard: Proof-Carrying Warp-Specialized & Async GPU Kernel Verifier
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+    <img alt="KernelGuard v1.0.0: Proof-Carrying Warp-Specialized and Async GPU Kernel Verifier" src="assets/hero-light.svg" width="100%">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://github.com/inSeas0n/kernelguard-frontier"><img src="https://img.shields.io/badge/Version-v1.0.0-1a73e8?style=flat-square" alt="Version v1.0.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT_%2F_CC0--1.0-188038?style=flat-square" alt="Licenses: MIT and CC0-1.0"></a>
+  <a href="https://jordanendres.com/systems"><img src="https://img.shields.io/badge/Hub-jordanendres.com-7472fe?style=flat-square" alt="Systems Hub"></a>
+  <a href="llms.txt"><img src="https://img.shields.io/badge/Agent_Index-llms.txt-0f9d58?style=flat-square" alt="Agent Index"></a>
+</p>
+
+<!-- fleet:constellation:start -->
+> **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar III · Formal Verification & Silicon](https://jordanendres.com/systems) · Related: [`dred-egglog`](https://github.com/inSeas0n/dred-egglog) · [`SphereLUT`](https://github.com/inSeas0n/SphereLUT) · [`Cone-RaBitQ`](https://github.com/inSeas0n/Cone-RaBitQ) · [`relu-cone-packing`](https://github.com/inSeas0n/relu-cone-packing) · [Agent Index](llms.txt) · [All Repos](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
+<!-- fleet:constellation:end -->
+
+# KernelGuard (`v1.0.0`): Proof-Carrying Warp-Specialized & Async GPU Kernel Verifier
 
 **3-Stage Zero-TCB Formal Verifier for CUDA & Async PTX Kernels (`CGO_ENABLED=0` Go `DRed-HB` + Parametric `Z3` + Pure-`Init` Lean 4.37.0, Strictly `0 B` GPU)**
 

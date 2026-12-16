@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 412" width="900" height="412" role="img" aria-label="KernelGuard v1.0.0: Proof-Carrying Warp-Specialized and Async GPU Kernel Verifier">
+  <defs>
+    <linearGradient id="kg-d-top" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4DA3FF"/>
+      <stop offset="33%" stop-color="#FF6B6B"/>
+      <stop offset="66%" stop-color="#FFD166"/>
+      <stop offset="100%" stop-color="#2EE59D"/>
+    </linearGradient>
+    <linearGradient id="kg-d-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111622"/>
+      <stop offset="100%" stop-color="#182032"/>
+    </linearGradient>
+    <clipPath id="kg-d-clip">
+      <rect x="2" y="2" width="896" height="408" rx="18"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#kg-d-clip)">
+    <rect x="2" y="2" width="896" height="408" rx="18" fill="url(#kg-d-bg)" stroke="#2E3A52" stroke-width="1.5"/>
+    <rect x="2" y="2" width="896" height="5" fill="url(#kg-d-top)"/>
+    <text x="34" y="54" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="36" font-weight="700" fill="#F3F6FC">KernelGuard</text>
+    <rect x="276" y="29" width="84" height="28" rx="14" fill="#1B2E4B" stroke="#3B69B0" stroke-width="1"/>
+    <text x="318" y="48" text-anchor="middle" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#7CC0FF">v1.0.0</text>
+    <rect x="372" y="29" width="112" height="28" rx="14" fill="#133429" stroke="#288A61" stroke-width="1"/>
+    <text x="428" y="48" text-anchor="middle" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#57E8A8">0 B GPU · CPU</text>
+    <text x="34" y="88" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="16" font-weight="500" fill="#C2C9D6">Proof-Carrying Warp-Specialized &amp; Async GPU Kernel Verifier (Go DRed-HB + Z3 + Pure-Init Lean 4.37.0)</text>
+
+    <g transform="translate(34,116)">
+      <rect width="406" height="120" rx="14" fill="#1A2336" stroke="#31415E" stroke-width="1.2"/>
+      <text x="20" y="32" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#7CC0FF">ZERO-TCB LEAN 4.37.0 CERTS</text>
+      <text x="20" y="72" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="28" font-weight="700" fill="#F3F6FC">42 / 42 + 32 / 32</text>
+      <text x="20" y="100" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="500" fill="#C2C9D6">0 axioms per kernel · 0 Mathlib · 9/9 neg rc=1</text>
+    </g>
+
+    <g transform="translate(460,116)">
+      <rect width="406" height="120" rx="14" fill="#1A2336" stroke="#31415E" stroke-width="1.2"/>
+      <text x="20" y="32" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#57E8A8">SEALED 3-COHORT AUDIT (A+B+C)</text>
+      <text x="20" y="72" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="28" font-weight="700" fill="#F3F6FC">100.0% Catch · 0 FN</text>
+      <text x="20" y="100" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="500" fill="#C2C9D6">TP=14 · FP=0 · TN=28 · real sm_89 WAR caught</text>
+    </g>
+
+    <g transform="translate(34,252)">
+      <rect width="406" height="120" rx="14" fill="#1A2336" stroke="#31415E" stroke-width="1.2"/>
+      <text x="20" y="32" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#C49BFF">GO DRed-HB INCREMENTAL RETRACT</text>
+      <text x="20" y="72" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="28" font-weight="700" fill="#F3F6FC">32.8x p50 · 262.6x p95</text>
+      <text x="20" y="100" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="500" fill="#C2C9D6">192.8 ns/edit · 0 ghost edges · 100 traj x 20</text>
+    </g>
+
+    <g transform="translate(460,252)">
+      <rect width="406" height="120" rx="14" fill="#1A2336" stroke="#31415E" stroke-width="1.2"/>
+      <text x="20" y="32" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#FFD166">1-LINE DROP-IN COMPILE GATE</text>
+      <text x="20" y="72" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="28" font-weight="700" fill="#F3F6FC">1.3 ms Go · 13.2 ms Z3</text>
+      <text x="20" y="100" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="500" fill="#C2C9D6">guard_cuda_source() · CLI · 404 ms Lean p50</text>
+    </g>
+
+    <text x="34" y="398" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="500" fill="#B5C0D2">Jordan D. Endres (Independent Researcher) · MIT / CC0-1.0 · CGO_ENABLED=0 · 100% Go-Z3 Parity</text>
+  </g>
+</svg>
