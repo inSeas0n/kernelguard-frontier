@@ -5,6 +5,7 @@ package dredhb
 
 import (
 	"fmt"
+	"math/bits"
 	"slices"
 	"strconv"
 	"strings"
@@ -74,12 +75,127 @@ type VerifyReport struct {
 	DynamicSmemPairs int                     `json:"dynamic_smem_pairs"`
 }
 
+const (
+	evKindOther uint8 = iota
+	evKindMemRead
+	evKindMemWrite
+	evKindAtomicRMW
+	evKindBarrier
+	evKindWarpSync
+	evKindCpAsync
+	evKindCpAsyncWaitGrp
+	evKindCpAsyncWaitAll
+	evKindMBarrierWait
+	evKindFenceProxyAsync
+)
+
+const (
+	barFlagUniformCTA  uint8 = 1 << 0
+	barFlagFullWarp    uint8 = 1 << 1
+	barFlagEmptyLagBan uint8 = 1 << 2
+)
+
+const maxDenseIDCap = 65536
+
+func encodeEventKind(k ir.EventKind) uint8 {
+	switch k {
+	case ir.EventMemRead:
+		return evKindMemRead
+	case ir.EventMemWrite:
+		return evKindMemWrite
+	case ir.EventAtomicRMW:
+		return evKindAtomicRMW
+	case ir.EventBarrier:
+		return evKindBarrier
+	case ir.EventWarpSync:
+		return evKindWarpSync
+	case ir.EventCpAsync:
+		return evKindCpAsync
+	case ir.EventCpAsyncWaitGrp:
+		return evKindCpAsyncWaitGrp
+	case ir.EventCpAsyncWaitAll:
+		return evKindCpAsyncWaitAll
+	case ir.EventMBarrierWait:
+		return evKindMBarrierWait
+	case ir.EventFenceProxyAsync:
+		return evKindFenceProxyAsync
+	default:
+		return evKindOther
+	}
+}
+
+func encodeProxyKind(p ir.ProxyKind) uint8 {
+	switch p {
+	case ir.ProxyGeneric:
+		return 1
+	case ir.ProxyAsync:
+		return 2
+	default:
+		return 0
+	}
+}
+
+func warpGuardMask(guard string) uint8 {
+	if guard == "" {
+		return 0
+	}
+	s := strings.ReplaceAll(guard, " ", "")
+	var m uint8
+	if strings.Contains(s, "wid==0") {
+		m |= 1 << 0
+	}
+	if strings.Contains(s, "warp_id==0") {
+		m |= 1 << 1
+	}
+	if strings.Contains(s, "warp==0") {
+		m |= 1 << 2
+	}
+	return m
+}
+
+// eventFastMeta is a strictly pointer-free (noscan) compact metadata entry per SyncEvent.
+type eventFastMeta struct {
+	loopID    int32
+	loopDepth int32
+	kind      uint8
+	proxy     uint8
+	warpGuard uint8
+	_         uint8
+}
+
+// barrierFastMeta is a strictly pointer-free (noscan) compact metadata entry per barrier.
+type barrierFastMeta struct {
+	barID       int32
+	eventID     int32
+	loopID      int32
+	loopDepth   int32
+	hubNode     int32
+	hubNodeNext int32
+	kind        uint8
+	flags       uint8
+	warpGuard   uint8
+	_           uint8
+}
+
+// conflictFastMeta is a strictly pointer-free (noscan) compact metadata entry per conflict.
+type conflictFastMeta struct {
+	origA       int32
+	origB       int32
+	loopID      int32
+	a           int32
+	b           int32
+	loopCarried uint8
+	crossProxy  uint8
+	_           uint16
+}
+
 // barrierMeta holds structural positioning for a single synchronizing barrier in the kernel.
 type barrierMeta struct {
 	barID       int
 	eventID     int
 	line        int
 	kind        ir.EventKind
+	kindStr     string
 	name        string
 	loopID      int
 	loopDepth   int
@@ -92,56 +208,78 @@ type barrierMeta struct {
 
 // Engine maintains an incremental DRed-HB happens-before state supporting O(delta)
 // RetractBarrier and RestoreBarrier operations with exact parity against FromScratchRebuild.
+// Dense integer maps are replaced by flat []int32 / []uint64 bitsets and precomputed
+// conflict-barrier CSR + bitset adjacency for zero-allocation incremental maintenance.
 type Engine struct {
-	k                *ir.KernelIR
-	barriers         []barrierMeta
-	barByID          map[int]int // barID -> index in barriers
-	active           []bool      // indexed by index in barriers
-	prevActive       []int       // doubly-linked active barrier chain (indices, -1 = none)
-	nextActive       []int
-	firstActive      int
-	lastActive       int
-	loopActiveBars   map[int][]int // loopID -> sorted barrier indices inside that loop
-	loopMeta         map[int]ir.LoopContext
-	eventByID        map[int]ir.SyncEvent
-	shadowNodeOf     map[int]int // eventID -> next-iter shadow node ID
-	conflicts        []ConflictPair
-	barToConflicts   map[int][]int // barID -> conflict indices relying on barID
-	unorderedSet     map[int]bool  // conflict indices currently unordered
+	k              *ir.KernelIR
+	barriers       []barrierMeta
+	barrierFast    []barrierFastMeta
+	barIdxByID     []int32       // dense barID -> index in barriers (-1 = absent)
+	barIdxOverflow map[int]int32 // nil unless sparse barID > maxDenseIDCap or < 0
+	active         []bool        // indexed by barrier index
+	activeBarBits  []uint64      // bitset of active barrier indices (len = barWords)
+	barWords       int
+
+	eventFast    []eventFastMeta // dense ev.ID -> compact noscan metadata
+	shadowNodeOf []int32         // dense ev.ID -> next-iter shadow node ID (-1 = none)
+
+	conflicts       []ConflictPair
+	conflictFast    []conflictFastMeta
+	witnessBarIdx   []int32  // conflict index -> active witness barrier index (-1 = unordered)
+	conflictBarBits []uint64 // flat [cid*barWords + w] bitset of barriers separating cid
+	barCanOrderBits []uint64 // flat [barIdx*confWords + w] bitset of conflicts separable by barIdx
+	confWords       int
+
+	barDeps          [][]int32 // barIdx -> conflict indices currently relying on barIdx
+	retractScratch   []int32   // reusable swap buffer for zero-alloc RetractBarrier
+	unorderedBits    []uint64  // bitset of currently unordered conflict indices
+	restoreHitBits   []uint64  // reusable scratch bitset for zero-alloc RestoreBarrier
+	unorderedCount   int
 	wfBaseViolations []WFViolation
 	retractOps       int
 	lastDeltaChecked int
 }
 
-// NewEngine builds an initialized DRed-HB engine from a lifted KernelIR.
-func NewEngine(k *ir.KernelIR) (*Engine, error) {
+func (e *Engine) lookupBarIdx(barID int) (int, bool) {
+	if barID >= 0 && barID < len(e.barIdxByID) {
+		idx := e.barIdxByID[barID]
+		return int(idx), idx >= 0
+	}
+	if e.barIdxOverflow != nil {
+		idx, ok := e.barIdxOverflow[barID]
+		return int(idx), ok
+	}
+	return -1, false
+}
+
+func newEngineBase(k *ir.KernelIR) (*Engine, error) {
 	if err := k.Validate(); err != nil {
 		return nil, err
 	}
+	nEvents := len(k.Events)
 	e := &Engine{
-		k:              k,
-		barByID:        make(map[int]int),
-		loopActiveBars: make(map[int][]int),
-		loopMeta:       make(map[int]ir.LoopContext),
-		eventByID:      make(map[int]ir.SyncEvent, len(k.Events)),
-		shadowNodeOf:   make(map[int]int),
-		barToConflicts: make(map[int][]int),
-		unorderedSet:   make(map[int]bool),
-		firstActive:    -1,
-		lastActive:     -1,
+		k:            k,
+		eventFast:    make([]eventFastMeta, nEvents),
+		shadowNodeOf: make([]int32, nEvents),
 	}
-	for _, lp := range k.Loops {
-		e.loopMeta[lp.LoopID] = lp
-	}
-	for _, ev := range k.Events {
-		e.eventByID[ev.ID] = ev
+	for i := range e.shadowNodeOf {
+		e.shadowNodeOf[i] = -1
 	}
 
-	// Assign next-iteration shadow node IDs for memory events inside loops.
-	nextNodeID := len(k.Events)
-	for _, ev := range k.Events {
+	nextNodeID := nEvents
+	hasEmptyLag := k.RingBufferSpec != nil && k.RingBufferSpec.EmptyReleaseLag > 0
+	maxBarID := -1
+
+	for i, ev := range k.Events {
+		e.eventFast[i] = eventFastMeta{
+			loopID:    int32(ev.LoopID),
+			loopDepth: int32(ev.LoopDepth),
+			kind:      encodeEventKind(ev.Kind),
+			proxy:     encodeProxyKind(ev.Proxy),
+			warpGuard: warpGuardMask(ev.GuardExpr),
+		}
 		if ev.IsMemoryEvent() && ev.LoopID >= 0 {
-			e.shadowNodeOf[ev.ID] = nextNodeID
+			e.shadowNodeOf[i] = int32(nextNodeID)
 			nextNodeID++
 		}
 	}
@@ -149,16 +287,26 @@ func NewEngine(k *ir.KernelIR) (*Engine, error) {
 	// Collect all barriers (including single-warp syncs carrying a BarrierID) and allocate dual-iteration hub nodes.
 	for _, ev := range k.Events {
 		if (ev.IsBarrierLike() || ev.Kind == ir.EventWarpSync) && ev.BarrierID > 0 {
-			idx := len(e.barriers)
 			hubCur := nextNodeID
 			nextNodeID++
 			hubNext := nextNodeID
 			nextNodeID++
+			var flags uint8
+			if ev.Uniformity == ir.UniformCTA {
+				flags |= barFlagUniformCTA
+			}
+			if ev.Kind == ir.EventWarpSync && isFullWarpMask(ev.ActiveMask) {
+				flags |= barFlagFullWarp
+			}
+			if hasEmptyLag && strings.Contains(ev.BarrierName, "empty") {
+				flags |= barFlagEmptyLagBan
+			}
 			bm := barrierMeta{
 				barID:       ev.BarrierID,
 				eventID:     ev.ID,
 				line:        ev.Line,
 				kind:        ev.Kind,
+				kindStr:     string(ev.Kind),
 				name:        ev.BarrierName,
 				loopID:      ev.LoopID,
 				loopDepth:   ev.LoopDepth,
@@ -169,34 +317,64 @@ func NewEngine(k *ir.KernelIR) (*Engine, error) {
 				activeMask:  ev.ActiveMask,
 			}
 			e.barriers = append(e.barriers, bm)
-			e.barByID[ev.BarrierID] = idx
-			if ev.LoopID >= 0 {
-				e.loopActiveBars[ev.LoopID] = append(e.loopActiveBars[ev.LoopID], idx)
+			e.barrierFast = append(e.barrierFast, barrierFastMeta{
+				barID:       int32(ev.BarrierID),
+				eventID:     int32(ev.ID),
+				loopID:      int32(ev.LoopID),
+				loopDepth:   int32(ev.LoopDepth),
+				hubNode:     int32(hubCur),
+				hubNodeNext: int32(hubNext),
+				kind:        encodeEventKind(ev.Kind),
+				flags:       flags,
+				warpGuard:   warpGuardMask(ev.GuardExpr),
+			})
+			if ev.BarrierID > maxBarID && ev.BarrierID <= maxDenseIDCap {
+				maxBarID = ev.BarrierID
 			}
 		}
 	}
 
-	// Initialize doubly-linked active barrier chain (all active initially).
 	nb := len(e.barriers)
-	e.active = make([]bool, nb)
-	e.prevActive = make([]int, nb)
-	e.nextActive = make([]int, nb)
-	for i := 0; i < nb; i++ {
-		e.active[i] = true
-		e.prevActive[i] = i - 1
-		if i+1 < nb {
-			e.nextActive[i] = i + 1
-		} else {
-			e.nextActive[i] = -1
+	if maxBarID >= 0 {
+		e.barIdxByID = make([]int32, maxBarID+1)
+		for i := range e.barIdxByID {
+			e.barIdxByID[i] = -1
 		}
 	}
-	if nb > 0 {
-		e.firstActive = 0
-		e.lastActive = nb - 1
+	for idx, bm := range e.barriers {
+		if bm.barID >= 0 && bm.barID < len(e.barIdxByID) {
+			e.barIdxByID[bm.barID] = int32(idx)
+		} else {
+			if e.barIdxOverflow == nil {
+				e.barIdxOverflow = make(map[int]int32)
+			}
+			e.barIdxOverflow[bm.barID] = int32(idx)
+		}
 	}
 
-	// Extract all potentially conflicting memory-event pairs and check WF1-WF5.
+	e.active = make([]bool, nb)
+	if nb > 0 {
+		e.barWords = (nb + 63) >> 6
+		e.activeBarBits = make([]uint64, e.barWords)
+	}
+	e.barDeps = make([][]int32, nb)
+
+	// Extract all potentially conflicting memory-event pairs and precompute static CSR + bitsets.
 	e.extractConflicts()
+	e.precomputeConflictBarrierAdjacency()
+	return e, nil
+}
+
+// NewEngine builds an initialized DRed-HB engine from a lifted KernelIR.
+func NewEngine(k *ir.KernelIR) (*Engine, error) {
+	e, err := newEngineBase(k)
+	if err != nil {
+		return nil, err
+	}
+	for i := range e.barriers {
+		e.active[i] = true
+		e.activeBarBits[i>>6] |= uint64(1) << uint(i&63)
+	}
 	e.evaluateAllConflictsInitial()
 	e.wfBaseViolations = e.checkWF1to5()
 	return e, nil
@@ -205,37 +383,69 @@ func NewEngine(k *ir.KernelIR) (*Engine, error) {
 // FromScratchRebuild constructs a fresh Engine with only `activeBarSet` enabled,
 // serving as the ground-truth differential reference for DRed-HB equivalence & benchmarking.
 func FromScratchRebuild(k *ir.KernelIR, activeBarSet map[int]bool) (*Engine, error) {
-	e, err := NewEngine(k)
+	e, err := newEngineBase(k)
 	if err != nil {
 		return nil, err
 	}
-	// Rebuild active barrier chain directly from activeBarSet.
-	e.firstActive = -1
-	e.lastActive = -1
-	prev := -1
 	for i, bm := range e.barriers {
 		if activeBarSet[bm.barID] {
 			e.active[i] = true
-			e.prevActive[i] = prev
-			e.nextActive[i] = -1
-			if prev >= 0 {
-				e.nextActive[prev] = i
-			} else {
-				e.firstActive = i
-			}
-			prev = i
-			e.lastActive = i
-		} else {
-			e.active[i] = false
-			e.prevActive[i] = -1
-			e.nextActive[i] = -1
+			e.activeBarBits[i>>6] |= uint64(1) << uint(i&63)
 		}
 	}
-	e.barToConflicts = make(map[int][]int)
-	e.unorderedSet = make(map[int]bool)
 	e.evaluateAllConflictsInitial()
 	e.wfBaseViolations = e.checkWF1to5()
 	return e, nil
+}
+
+func (e *Engine) precomputeConflictBarrierAdjacency() {
+	nb := len(e.barriers)
+	nc := len(e.conflicts)
+	e.conflictFast = make([]conflictFastMeta, nc)
+	e.witnessBarIdx = make([]int32, nc)
+	for i, c := range e.conflicts {
+		var lc, cp uint8
+		if c.LoopCarried {
+			lc = 1
+		}
+		if e.eventFast[c.OrigA].proxy != e.eventFast[c.OrigB].proxy {
+			cp = 1
+		}
+		e.conflictFast[i] = conflictFastMeta{
+			origA:       int32(c.OrigA),
+			origB:       int32(c.OrigB),
+			loopID:      int32(c.LoopID),
+			a:           int32(c.A),
+			b:           int32(c.B),
+			loopCarried: lc,
+			crossProxy:  cp,
+		}
+		e.witnessBarIdx[i] = -1
+	}
+
+	if nc > 0 {
+		e.confWords = (nc + 63) >> 6
+		e.unorderedBits = make([]uint64, e.confWords)
+		e.restoreHitBits = make([]uint64, e.confWords)
+		e.retractScratch = make([]int32, 0, min(nc, 64))
+	}
+	if nb == 0 || nc == 0 {
+		return
+	}
+	e.conflictBarBits = make([]uint64, nc*e.barWords)
+	e.barCanOrderBits = make([]uint64, nb*e.confWords)
+
+	for b := 0; b < nb; b++ {
+		bWord := b >> 6
+		bBit := uint64(1) << uint(b&63)
+		bBase := b * e.confWords
+		for c := 0; c < nc; c++ {
+			if e.barrierFastSeparatesConflict(b, c) {
+				e.conflictBarBits[c*e.barWords+bWord] |= bBit
+				e.barCanOrderBits[bBase+(c>>6)] |= uint64(1) << uint(c&63)
+			}
+		}
+	}
 }
 
 // LastDeltaChecked returns the number of conflicts re-evaluated in the most recent incremental step.
@@ -264,11 +474,11 @@ func (e *Engine) ActiveBarrierSet() map[int]bool {
 }
 
 // RetractBarrier performs O(delta) decremental happens-before maintenance when removing barrier `barID`.
-// Phase 1 (DELETE): unlink `barID` in O(1) and collect ONLY conflicts whose witness depended on `barID`.
-// Phase 2 (REDERIVE): re-check ONLY those affected conflicts against surviving active barriers.
+// Phase 1 (DELETE): clear `barID` in O(1) and collect ONLY conflicts whose witness depended on `barID`.
+// Phase 2 (REDERIVE): re-check ONLY those affected conflicts against surviving active barriers via bitset AND.
 // Guarantees ZERO ghost HB edges and exact equivalence to FromScratchRebuild.
 func (e *Engine) RetractBarrier(barID int) error {
-	idx, ok := e.barByID[barID]
+	idx, ok := e.lookupBarIdx(barID)
 	if !ok {
 		return fmt.Errorf("unknown barrier ID %d", barID)
 	}
@@ -277,61 +487,56 @@ func (e *Engine) RetractBarrier(barID int) error {
 		return nil // already retracted
 	}
 
-	// Step 1 (DELETE): O(1) unlink from active barrier chain.
+	// Step 1 (DELETE): O(1) clear in active barrier bitset.
 	e.active[idx] = false
-	p := e.prevActive[idx]
-	n := e.nextActive[idx]
-	if p >= 0 {
-		e.nextActive[p] = n
-	} else {
-		e.firstActive = n
-	}
-	if n >= 0 {
-		e.prevActive[n] = p
-	} else {
-		e.lastActive = p
-	}
-	e.prevActive[idx] = -1
-	e.nextActive[idx] = -1
+	e.activeBarBits[idx>>6] &^= uint64(1) << uint(idx&63)
 
-	// Collect ONLY conflicts whose cached derivation relied on barID.
-	affected := e.barToConflicts[barID]
-	delete(e.barToConflicts, barID)
-	e.lastDeltaChecked = len(affected)
+	// Copy ONLY conflicts whose cached derivation relied on barID into reusable scratch buffer,
+	// preserving each barrier's own barDeps[idx] backing capacity across repeated retract/restore cycles.
+	deps := e.barDeps[idx]
+	e.lastDeltaChecked = len(deps)
 	e.retractOps++
+	if len(deps) == 0 {
+		if e.barrierFast[idx].kind == evKindFenceProxyAsync {
+			e.wfBaseViolations = e.checkWF1to5()
+		}
+		return nil
+	}
+	affected := append(e.retractScratch[:0], deps...)
+	e.retractScratch = affected
+	e.barDeps[idx] = deps[:0]
 
-	// Step 2 (REDERIVE): attempt alternative surviving witness ONLY for affected conflicts!
-	for _, cid := range affected {
-		c := &e.conflicts[cid]
-		if !c.Ordered || c.WitnessBarID != barID {
+	// Step 2 (REDERIVE): O(1) bitset intersection for each affected conflict!
+	barWords := e.barWords
+	idx32 := int32(idx)
+	for _, cid32 := range affected {
+		cid := int(cid32)
+		if e.witnessBarIdx[cid] != idx32 {
 			continue
 		}
-		if altIdx, found := e.findSeparatingBarrier(*c); found {
-			altBar := e.barriers[altIdx]
-			c.Ordered = true
-			c.WitnessBarID = altBar.barID
-			c.WitnessPath = makeTwoHopPath(c.A, e.hubForConflict(altBar, *c), c.B, altBar.barID, string(altBar.kind))
-			c.EqualTimeSched = nil
-			e.barToConflicts[altBar.barID] = append(e.barToConflicts[altBar.barID], cid)
+		base := cid * barWords
+		altIdx := bitsetFindFirstAnd(e.activeBarBits, e.conflictBarBits[base:base+barWords])
+		if altIdx >= 0 {
+			e.witnessBarIdx[cid] = int32(altIdx)
+			e.barDeps[altIdx] = append(e.barDeps[altIdx], cid32)
 		} else {
-			c.Ordered = false
-			c.WitnessBarID = 0
-			c.WitnessPath = nil
-			e.unorderedSet[cid] = true
+			e.witnessBarIdx[cid] = -1
+			e.unorderedBits[cid>>6] |= uint64(1) << uint(cid&63)
+			e.unorderedCount++
 		}
 	}
 
 	// Re-check WF5 if a proxy fence was retracted.
-	if e.barriers[idx].kind == ir.EventFenceProxyAsync {
+	if e.barrierFast[idx].kind == evKindFenceProxyAsync {
 		e.wfBaseViolations = e.checkWF1to5()
 	}
 	return nil
 }
 
 // RestoreBarrier performs O(delta) incremental repair when re-inserting a previously retracted barrier `barID`.
-// Re-links `barID` into the active barrier chain and checks ONLY currently unordered conflicts.
+// Sets `barID` active in O(1) and intersects ONLY currently unordered conflicts with barCanOrderBits[idx].
 func (e *Engine) RestoreBarrier(barID int) error {
-	idx, ok := e.barByID[barID]
+	idx, ok := e.lookupBarIdx(barID)
 	if !ok {
 		return fmt.Errorf("unknown barrier ID %d", barID)
 	}
@@ -340,57 +545,33 @@ func (e *Engine) RestoreBarrier(barID int) error {
 		return nil // already active
 	}
 
-	// Re-link idx into sorted active barrier chain by scanning nearest active neighbors.
-	p := -1
-	for j := idx - 1; j >= 0; j-- {
-		if e.active[j] {
-			p = j
-			break
-		}
-	}
-	n := -1
-	for j := idx + 1; j < len(e.barriers); j++ {
-		if e.active[j] {
-			n = j
-			break
-		}
-	}
 	e.active[idx] = true
-	e.prevActive[idx] = p
-	e.nextActive[idx] = n
-	if p >= 0 {
-		e.nextActive[p] = idx
-	} else {
-		e.firstActive = idx
-	}
-	if n >= 0 {
-		e.prevActive[n] = idx
-	} else {
-		e.lastActive = idx
-	}
+	e.activeBarBits[idx>>6] |= uint64(1) << uint(idx&63)
 
-	// Check ONLY currently unordered conflicts!
-	checked := 0
-	var nowOrdered []int
-	for cid := range e.unorderedSet {
-		checked++
-		c := &e.conflicts[cid]
-		if e.barrierSeparatesConflict(idx, *c) {
-			bm := e.barriers[idx]
-			c.Ordered = true
-			c.WitnessBarID = bm.barID
-			c.WitnessPath = makeTwoHopPath(c.A, e.hubForConflict(bm, *c), c.B, bm.barID, string(bm.kind))
-			c.EqualTimeSched = nil
-			e.barToConflicts[bm.barID] = append(e.barToConflicts[bm.barID], cid)
-			nowOrdered = append(nowOrdered, cid)
+	// Check ONLY currently unordered conflicts via bitset AND + clear!
+	e.lastDeltaChecked = e.unorderedCount
+	if e.unorderedCount > 0 {
+		base := idx * e.confWords
+		mask := e.barCanOrderBits[base : base+e.confWords]
+		cleared := bitsetAndClear(e.unorderedBits, mask, e.restoreHitBits)
+		if cleared > 0 {
+			e.unorderedCount -= cleared
+			idx32 := int32(idx)
+			deps := e.barDeps[idx]
+			for wIdx, w := range e.restoreHitBits {
+				for w != 0 {
+					tz := bits.TrailingZeros64(w)
+					w &= w - 1
+					cid := (wIdx << 6) + tz
+					e.witnessBarIdx[cid] = idx32
+					deps = append(deps, int32(cid))
+				}
+			}
+			e.barDeps[idx] = deps
 		}
 	}
-	for _, cid := range nowOrdered {
-		delete(e.unorderedSet, cid)
-	}
-	e.lastDeltaChecked = checked
 
-	if e.barriers[idx].kind == ir.EventFenceProxyAsync {
+	if e.barrierFast[idx].kind == evKindFenceProxyAsync {
 		e.wfBaseViolations = e.checkWF1to5()
 	}
 	return nil
@@ -398,28 +579,39 @@ func (e *Engine) RestoreBarrier(barID int) error {
 
 // UnorderedConflictIDs returns a sorted slice of conflict IDs not currently ordered by any active barrier.
 func (e *Engine) UnorderedConflictIDs() []int {
-	out := make([]int, 0, len(e.unorderedSet))
-	for cid := range e.unorderedSet {
-		out = append(out, cid)
+	out := make([]int, 0, e.unorderedCount)
+	for wIdx, w := range e.unorderedBits {
+		for w != 0 {
+			tz := bits.TrailingZeros64(w)
+			w &= w - 1
+			out = append(out, (wIdx<<6)+tz)
+		}
 	}
-	slices.Sort(out)
 	return out
 }
 
 // ActiveEdges returns the exact deduplicated list of surviving HBEdge facts used to certify ordered conflicts.
 // Guaranteed to contain ZERO edges tagged with any retracted barrier ID.
 func (e *Engine) ActiveEdges() []HBEdge {
-	seen := make(map[HBEdge]bool)
+	seen := make(map[HBEdge]struct{}, len(e.conflicts)*2)
 	out := make([]HBEdge, 0, len(e.conflicts)*2)
-	for _, c := range e.conflicts {
-		if !c.Ordered {
+	for i := range e.conflicts {
+		wIdx := e.witnessBarIdx[i]
+		if wIdx < 0 {
 			continue
 		}
-		for _, ed := range c.WitnessPath {
-			if !seen[ed] {
-				seen[ed] = true
-				out = append(out, ed)
-			}
+		c := e.conflicts[i]
+		bm := e.barriers[wIdx]
+		hub := e.hubForConflict(bm, c)
+		ed0 := HBEdge{Src: c.A, Dst: hub, BarID: bm.barID, Kind: bm.kindStr}
+		if _, ok := seen[ed0]; !ok {
+			seen[ed0] = struct{}{}
+			out = append(out, ed0)
+		}
+		ed1 := HBEdge{Src: hub, Dst: c.B, BarID: bm.barID, Kind: bm.kindStr}
+		if _, ok := seen[ed1]; !ok {
+			seen[ed1] = struct{}{}
+			out = append(out, ed1)
 		}
 	}
 	slices.SortFunc(out, func(a, b HBEdge) int {
@@ -453,11 +645,18 @@ func (e *Engine) Report() VerifyReport {
 	unorderedCnt := 0
 	for i, c := range e.conflicts {
 		cp := c
-		if c.Ordered {
+		if wIdx := e.witnessBarIdx[i]; wIdx >= 0 {
+			bm := e.barriers[wIdx]
 			orderedCnt++
-			cp.WitnessPath = slices.Clone(c.WitnessPath)
+			cp.Ordered = true
+			cp.WitnessBarID = bm.barID
+			cp.WitnessPath = makeTwoHopPath(c.A, e.hubForConflict(bm, c), c.B, bm.barID, bm.kindStr)
+			cp.EqualTimeSched = nil
 		} else {
 			unorderedCnt++
+			cp.Ordered = false
+			cp.WitnessBarID = 0
+			cp.WitnessPath = nil
 			cp.EqualTimeSched = computeEqualTimeSchedule(edges, c.A, c.B)
 		}
 		conflictsCopy[i] = cp
@@ -651,12 +850,12 @@ func (e *Engine) extractConflicts() {
 					if !eventsMayConflict(ei, ej) {
 						continue
 					}
-					shadowB, hasShadow := e.shadowNodeOf[ej.ID]
-					if !hasShadow {
+					shadowB := e.shadowNodeOf[ej.ID]
+					if shadowB < 0 {
 						continue
 					}
 					hk := classifyHazardKind(ei, ej, true)
-					addConflict(ei.ID, shadowB, ei.ID, ej.ID, buf, ei.Space, hk, true, ei.LoopID)
+					addConflict(ei.ID, int(shadowB), ei.ID, ej.ID, buf, ei.Space, hk, true, ei.LoopID)
 				}
 			}
 		}
@@ -782,45 +981,102 @@ func classifyHazardKind(a, b ir.SyncEvent, loopCarried bool) string {
 }
 
 func (e *Engine) evaluateAllConflictsInitial() {
+	clear(e.unorderedBits)
+	e.unorderedCount = 0
+	for i := range e.barDeps {
+		e.barDeps[i] = e.barDeps[i][:0]
+	}
+	barWords := e.barWords
 	for i := range e.conflicts {
-		c := &e.conflicts[i]
-		if bIdx, found := e.findSeparatingBarrier(*c); found {
-			bm := e.barriers[bIdx]
-			c.Ordered = true
-			c.WitnessBarID = bm.barID
-			c.WitnessPath = makeTwoHopPath(c.A, e.hubForConflict(bm, *c), c.B, bm.barID, string(bm.kind))
-			e.barToConflicts[bm.barID] = append(e.barToConflicts[bm.barID], i)
+		bIdx := -1
+		if barWords > 0 {
+			base := i * barWords
+			bIdx = bitsetFindFirstAnd(e.activeBarBits, e.conflictBarBits[base:base+barWords])
+		}
+		if bIdx >= 0 {
+			e.witnessBarIdx[i] = int32(bIdx)
+			e.barDeps[bIdx] = append(e.barDeps[bIdx], int32(i))
 		} else {
-			c.Ordered = false
-			c.WitnessBarID = 0
-			c.WitnessPath = nil
-			e.unorderedSet[i] = true
+			e.witnessBarIdx[i] = -1
+			e.unorderedBits[i>>6] |= uint64(1) << uint(i&63)
+			e.unorderedCount++
 		}
 	}
 }
 
-// findSeparatingBarrier locates an active barrier separating conflict c via the active barrier chain.
-func (e *Engine) findSeparatingBarrier(c ConflictPair) (int, bool) {
-	for idx := e.firstActive; idx >= 0; idx = e.nextActive[idx] {
-		if e.barrierSeparatesConflict(idx, c) {
-			return idx, true
+// barrierFastSeparatesConflict evaluates the exact static barrier-conflict ordering
+// predicate using pointer-free noscan metadata (independent of barrier active state).
+func (e *Engine) barrierFastSeparatesConflict(barIdx, cid int) bool {
+	bm := e.barrierFast[barIdx]
+	cf := e.conflictFast[cid]
+	evA := e.eventFast[cf.origA]
+	evB := e.eventFast[cf.origB]
+
+	// Cross-proxy conflict ordering (PTX ISA 9.7.10.28 & 9.7.12).
+	if cf.crossProxy != 0 {
+		if evA.kind == evKindCpAsync {
+			if bm.kind != evKindCpAsyncWaitGrp && bm.kind != evKindCpAsyncWaitAll && bm.kind != evKindMBarrierWait {
+				return false
+			}
+		} else if evA.kind == evKindMemRead && evB.kind == evKindCpAsync {
+			if bm.kind != evKindBarrier && bm.kind != evKindMBarrierWait {
+				return false
+			}
+		} else if bm.kind != evKindFenceProxyAsync {
+			return false
 		}
 	}
-	return -1, false
+
+	if cf.loopCarried == 0 {
+		if bm.eventID <= cf.origA || bm.eventID >= cf.origB {
+			return false
+		}
+		if bm.kind == evKindWarpSync {
+			return (bm.flags&barFlagFullWarp) != 0 &&
+				(evA.warpGuard&evB.warpGuard) != 0 &&
+				(evA.warpGuard&bm.warpGuard) != 0
+		}
+		if bm.kind == evKindBarrier && (bm.flags&barFlagUniformCTA) == 0 {
+			return false
+		}
+		minDepth := min(evA.loopDepth, evB.loopDepth)
+		if bm.loopDepth <= minDepth {
+			return true
+		}
+		if evA.loopID >= 0 && bm.loopID == evA.loopID && bm.loopDepth == evA.loopDepth {
+			return true
+		}
+		if evB.loopID >= 0 && bm.loopID == evB.loopID && bm.loopDepth == evB.loopDepth {
+			return true
+		}
+		return false
+	}
+
+	if bm.kind == evKindWarpSync {
+		return false
+	}
+	if bm.loopID != cf.loopID {
+		return false
+	}
+	if bm.kind == evKindBarrier && (bm.flags&barFlagUniformCTA) == 0 {
+		return false
+	}
+	if (bm.flags & barFlagEmptyLagBan) != 0 {
+		return false
+	}
+	return bm.eventID > cf.origA || bm.eventID < cf.origB
 }
 
+// barrierSeparatesConflict preserves the reference dynamic predicate (using ir.SyncEvent
+// directly) for differential verification against precomputed CSR/bitset adjacency.
 func (e *Engine) barrierSeparatesConflict(barIdx int, c ConflictPair) bool {
 	if !e.active[barIdx] {
 		return false
 	}
 	bm := e.barriers[barIdx]
-	evA := e.eventByID[c.OrigA]
-	evB := e.eventByID[c.OrigB]
+	evA := e.k.Events[c.OrigA]
+	evB := e.k.Events[c.OrigB]
 
-	// Cross-proxy conflict ordering (PTX ISA 9.7.10.28 & 9.7.12):
-	//   - async cp.async -> generic read requires cp.async.wait_group / cp.async.wait_all / mbarrier_wait
-	//   - generic read -> next-iter async cp.async (WAR) is ordered by CTA __syncthreads() or mbarrier_wait
-	//   - generic write -> async bulk/mbarrier requires explicit fence.proxy.async!
 	if evA.Proxy != evB.Proxy {
 		if evA.Kind == ir.EventCpAsync {
 			if bm.kind != ir.EventCpAsyncWaitGrp && bm.kind != ir.EventCpAsyncWaitAll && bm.kind != ir.EventMBarrierWait {
@@ -836,25 +1092,15 @@ func (e *Engine) barrierSeparatesConflict(barIdx int, c ConflictPair) bool {
 	}
 
 	if !c.LoopCarried {
-		// Intra-iteration / top-level: barrier must sit strictly between OrigA and OrigB in event order.
 		if bm.eventID <= c.OrigA || bm.eventID >= c.OrigB {
 			return false
 		}
-		// Single-warp full-mask sync (`__shfl_*_sync(0xFFFFFFFFu)`) orders intra-warp events in the same warp guard.
 		if bm.kind == ir.EventWarpSync {
 			return isFullWarpMask(bm.activeMask) && sameSingleWarpGuard(evA.GuardExpr, evB.GuardExpr) && sameSingleWarpGuard(evA.GuardExpr, bm.guardExpr)
 		}
-		// Only CTA-uniform barriers (or explicit async wait/fence) establish cross-thread HB.
 		if bm.kind == ir.EventBarrier && bm.uniformity != ir.UniformCTA {
 			return false
 		}
-		// Loop-nesting soundness:
-		//  - Barrier at depth <= min(evA, evB) is unconditionally reached between A and B.
-		//  - Barrier inside evA's loop (`bm.loopID == evA.LoopID`) executes AFTER evA on every iteration
-		//    before exiting to an outer evB!
-		//  - Barrier inside evB's loop (`bm.loopID == evB.LoopID`) executes BEFORE evB on every iteration
-		//    after entering from an outer evA!
-		//  - Barrier strictly inside an unrelated inner loop (neither A nor B in it) could execute 0 times -> UNSOUND!
 		minDepth := min(evA.LoopDepth, evB.LoopDepth)
 		if bm.loopDepth <= minDepth {
 			return true
@@ -868,8 +1114,6 @@ func (e *Engine) barrierSeparatesConflict(barIdx int, c ConflictPair) bool {
 		return false
 	}
 
-	// Loop-carried conflict (OrigA in iter k -> OrigB in iter k+1 inside loop c.LoopID):
-	// Barrier MUST be inside loop c.LoopID AND either after OrigA (in iter k) OR before OrigB (in iter k+1).
 	if bm.kind == ir.EventWarpSync {
 		return false
 	}
@@ -879,7 +1123,6 @@ func (e *Engine) barrierSeparatesConflict(barIdx int, c ConflictPair) bool {
 	if bm.kind == ir.EventBarrier && bm.uniformity != ir.UniformCTA {
 		return false
 	}
-	// If the loop has an mbarrier ring buffer with an empty_bar lag violation, empty_bar does NOT validly order wrap!
 	if e.k.RingBufferSpec != nil && e.k.RingBufferSpec.EmptyReleaseLag > 0 && strings.Contains(bm.name, "empty") {
 		return false
 	}
