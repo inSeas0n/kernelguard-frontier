@@ -7,7 +7,7 @@
   "dateModified": "2026-12-17",
   "description": "Proof-Carrying Warp-Specialized & Async GPU Kernel Verifier (zero-dep Go CGO_ENABLED=0 DRed-HB + Parametric Z3 SMT + Pure-Init Lean 4.37.0 zero-axiom certificates, strictly 0 B GPU).",
   "codeRepository": "https://github.com/inSeas0n/kernelguard-frontier",
-  "identifier": "https://doi.org/10.5281/zenodo.25271728",
+  "identifier": "https://doi.org/10.5281/zenodo.25316898",
   "url": "https://jordanendres.com",
   "license": [
     "https://spdx.org/licenses/MIT",

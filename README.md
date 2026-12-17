@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/inSeas0n/kernelguard-frontier/releases/tag/v1.1.0"><img src="https://img.shields.io/github/v/release/inSeas0n/kernelguard-frontier?style=flat-square&color=1a73e8&label=Release" alt="Release v1.1.0"></a>
-  <a href="https://doi.org/10.5281/zenodo.25271728"><img src="https://img.shields.io/badge/v1.0.0_DOI-10.5281%2Fzenodo.25271728-1a73e8?style=flat-square" alt="v1.0.0 DOI"></a>
+  <a href="https://doi.org/10.5281/zenodo.25316898"><img src="https://img.shields.io/badge/v1.1.0_DOI-10.5281%2Fzenodo.25316898-1a73e8?style=flat-square" alt="v1.1.0 DOI"></a>
   <a href="https://github.com/inSeas0n/kernelguard-frontier/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/inSeas0n/kernelguard-frontier/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT_%2F_CC0--1.0-188038?style=flat-square" alt="Licenses: MIT and CC0-1.0"></a>
   <a href="https://jordanendres.com/systems"><img src="https://img.shields.io/badge/Hub-jordanendres.com-7472fe?style=flat-square" alt="Systems Hub"></a>
