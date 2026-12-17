@@ -21,30 +21,32 @@ func BitsetSIMDActive() bool {
 }
 
 // bitsetFindFirstAnd returns the lowest bit index set in both a and b, or -1 if disjoint.
-// Kept small so the common single-word (<=64 barriers) fast path inlines into RetractBarrier.
+// Small-word slices (<8 words = <=512 bits) stay inline in RetractBarrier with zero call overhead;
+// >=8 words dispatch to AVX-512 512-bit SIMD.
 func bitsetFindFirstAnd(a, b []uint64) int {
-	if len(a) == 1 {
-		if w := a[0] & b[0]; w != 0 {
-			return bits.TrailingZeros64(w)
-		}
-		return -1
+	if hasAVX512 && len(a) >= 8 {
+		return bitsetFindFirstAndAVX512(a, b)
 	}
-	return bitsetFindFirstAndMulti(a, b)
+	for i := 0; i < len(a); i++ {
+		if w := a[i] & b[i]; w != 0 {
+			return (i << 6) + bits.TrailingZeros64(w)
+		}
+	}
+	return -1
 }
 
-func bitsetFindFirstAndMulti(a, b []uint64) int {
+func bitsetFindFirstAndAVX512(a, b []uint64) int {
 	n := len(a)
+	_ = b[n-1]
+	zero := archsimd.BroadcastUint64x8(0)
 	i := 0
-	if hasAVX512 && n >= 8 {
-		zero := archsimd.BroadcastUint64x8(0)
-		for ; i+8 <= n; i += 8 {
-			va := archsimd.LoadUint64x8(a[i : i+8])
-			vb := archsimd.LoadUint64x8(b[i : i+8])
-			nz := va.And(vb).NotEqual(zero).ToBits()
-			if nz != 0 {
-				wIdx := i + bits.TrailingZeros8(nz)
-				return (wIdx << 6) + bits.TrailingZeros64(a[wIdx]&b[wIdx])
-			}
+	for ; i+8 <= n; i += 8 {
+		va := archsimd.LoadUint64x8(a[i : i+8])
+		vb := archsimd.LoadUint64x8(b[i : i+8])
+		nz := va.And(vb).NotEqual(zero).ToBits()
+		if nz != 0 {
+			wIdx := i + bits.TrailingZeros8(nz)
+			return (wIdx << 6) + bits.TrailingZeros64(a[wIdx]&b[wIdx])
 		}
 	}
 	for ; i < n; i++ {
@@ -57,26 +59,42 @@ func bitsetFindFirstAndMulti(a, b []uint64) int {
 
 // bitsetAndClear computes out[w] = dst[w] & mask[w], clears those bits in dst
 // (dst[w] &^= out[w]), and returns the total popcount of cleared bits.
-// Uses AVX-512 VPANDQ + VPANDNQ + VPOPCNTQ with deferred single-reduction accumulation
-// to avoid 512-bit-to-64-bit store-to-load forwarding stalls.
+// Small-word slices (<8 words) stay inline in RestoreBarrier; >=8 words use
+// parallel AVX-512 VPANDQ + VPANDNQ + VPOPCNTQ with deferred reduction.
 func bitsetAndClear(dst, mask, out []uint64) int {
-	n := len(dst)
-	cleared := 0
-	i := 0
-	if hasAVX512Popcnt && n >= 8 {
-		vSum := archsimd.BroadcastUint64x8(0)
-		for ; i+8 <= n; i += 8 {
-			vd := archsimd.LoadUint64x8(dst[i : i+8])
-			vm := archsimd.LoadUint64x8(mask[i : i+8])
-			vh := vd.And(vm)
-			vh.Store(out[i : i+8])
-			vd.AndNot(vh).Store(dst[i : i+8])
-			vSum = vSum.Add(vh.OnesCount())
-		}
-		var acc [8]uint64
-		vSum.StoreArray(&acc)
-		cleared = int(acc[0] + acc[1] + acc[2] + acc[3] + acc[4] + acc[5] + acc[6] + acc[7])
+	if hasAVX512Popcnt && len(dst) >= 8 {
+		return bitsetAndClearAVX512(dst, mask, out)
 	}
+	cleared := 0
+	for i := 0; i < len(dst); i++ {
+		h := dst[i] & mask[i]
+		out[i] = h
+		if h != 0 {
+			dst[i] &^= h
+			cleared += bits.OnesCount64(h)
+		}
+	}
+	return cleared
+}
+
+func bitsetAndClearAVX512(dst, mask, out []uint64) int {
+	n := len(dst)
+	_ = mask[n-1]
+	_ = out[n-1]
+	vSum := archsimd.BroadcastUint64x8(0)
+	i := 0
+	for ; i+8 <= n; i += 8 {
+		vd := archsimd.LoadUint64x8(dst[i : i+8])
+		vm := archsimd.LoadUint64x8(mask[i : i+8])
+		vh := vd.And(vm)
+		vr := vd.AndNot(vm)
+		vh.Store(out[i : i+8])
+		vr.Store(dst[i : i+8])
+		vSum = vSum.Add(vh.OnesCount())
+	}
+	var acc [8]uint64
+	vSum.StoreArray(&acc)
+	cleared := int(acc[0] + acc[1] + acc[2] + acc[3] + acc[4] + acc[5] + acc[6] + acc[7])
 	for ; i < n; i++ {
 		h := dst[i] & mask[i]
 		out[i] = h

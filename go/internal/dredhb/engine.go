@@ -506,23 +506,73 @@ func (e *Engine) RetractBarrier(barID int) error {
 	e.retractScratch = affected
 	e.barDeps[idx] = deps[:0]
 
-	// Step 2 (REDERIVE): O(1) bitset intersection for each affected conflict!
+	// Step 2 (REDERIVE): O(1) bitset intersection for each affected conflict.
+	// Fast-path barWords == 1 and <8 inline so small barrier sets never pay call
+	// overhead under GOEXPERIMENT=simd; >=8 words dispatch to AVX-512 512-bit SIMD.
 	barWords := e.barWords
 	idx32 := int32(idx)
-	for _, cid32 := range affected {
-		cid := int(cid32)
-		if e.witnessBarIdx[cid] != idx32 {
-			continue
+	witness := e.witnessBarIdx
+	barDeps := e.barDeps
+	unordered := e.unorderedBits
+	conflictBits := e.conflictBarBits
+	if barWords == 1 {
+		active0 := e.activeBarBits[0]
+		for _, cid32 := range affected {
+			cid := int(cid32)
+			if witness[cid] != idx32 {
+				continue
+			}
+			if w := active0 & conflictBits[cid]; w != 0 {
+				altIdx := bits.TrailingZeros64(w)
+				witness[cid] = int32(altIdx)
+				barDeps[altIdx] = append(barDeps[altIdx], cid32)
+			} else {
+				witness[cid] = -1
+				unordered[cid>>6] |= uint64(1) << uint(cid&63)
+				e.unorderedCount++
+			}
 		}
-		base := cid * barWords
-		altIdx := bitsetFindFirstAnd(e.activeBarBits, e.conflictBarBits[base:base+barWords])
-		if altIdx >= 0 {
-			e.witnessBarIdx[cid] = int32(altIdx)
-			e.barDeps[altIdx] = append(e.barDeps[altIdx], cid32)
-		} else {
-			e.witnessBarIdx[cid] = -1
-			e.unorderedBits[cid>>6] |= uint64(1) << uint(cid&63)
-			e.unorderedCount++
+	} else if barWords < 8 {
+		active := e.activeBarBits
+		for _, cid32 := range affected {
+			cid := int(cid32)
+			if witness[cid] != idx32 {
+				continue
+			}
+			base := cid * barWords
+			altIdx := -1
+			for wIdx := 0; wIdx < barWords; wIdx++ {
+				if w := active[wIdx] & conflictBits[base+wIdx]; w != 0 {
+					altIdx = (wIdx << 6) + bits.TrailingZeros64(w)
+					break
+				}
+			}
+			if altIdx >= 0 {
+				witness[cid] = int32(altIdx)
+				barDeps[altIdx] = append(barDeps[altIdx], cid32)
+			} else {
+				witness[cid] = -1
+				unordered[cid>>6] |= uint64(1) << uint(cid&63)
+				e.unorderedCount++
+			}
+		}
+	} else {
+		active := e.activeBarBits
+		for _, cid32 := range affected {
+			cid := int(cid32)
+			if witness[cid] != idx32 {
+				continue
+			}
+			base := cid * barWords
+			altIdx := bitsetFindFirstAnd(active, conflictBits[base:base+barWords])
+			if altIdx >= 0 {
+				witness[cid] = int32(altIdx)
+				barDeps[altIdx] = append(barDeps[altIdx], cid32)
+			} else {
+				witness[cid] = -1
+				unordered[cid>>6] |= uint64(1) << uint(cid&63)
+				e.unorderedCount++
+			}
 		}
 	}
 
@@ -987,11 +1037,25 @@ func (e *Engine) evaluateAllConflictsInitial() {
 		e.barDeps[i] = e.barDeps[i][:0]
 	}
 	barWords := e.barWords
+	active := e.activeBarBits
+	conflictBits := e.conflictBarBits
 	for i := range e.conflicts {
 		bIdx := -1
-		if barWords > 0 {
+		if barWords == 1 {
+			if w := active[0] & conflictBits[i]; w != 0 {
+				bIdx = bits.TrailingZeros64(w)
+			}
+		} else if barWords > 1 && barWords < 8 {
 			base := i * barWords
-			bIdx = bitsetFindFirstAnd(e.activeBarBits, e.conflictBarBits[base:base+barWords])
+			for wIdx := 0; wIdx < barWords; wIdx++ {
+				if w := active[wIdx] & conflictBits[base+wIdx]; w != 0 {
+					bIdx = (wIdx << 6) + bits.TrailingZeros64(w)
+					break
+				}
+			}
+		} else if barWords >= 8 {
+			base := i * barWords
+			bIdx = bitsetFindFirstAnd(active, conflictBits[base:base+barWords])
 		}
 		if bIdx >= 0 {
 			e.witnessBarIdx[i] = int32(bIdx)
