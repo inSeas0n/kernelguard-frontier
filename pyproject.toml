@@ -7,7 +7,7 @@ packages = ["src/kernelguard"]
 
 [project]
 name = "kernelguard-frontier"
-version = "1.0.0"
+version = "1.1.0"
 description = "Proof-Carrying Warp-Specialized & Async GPU Kernel Verifier (Pure-Init Lean 4.37.0 + Zero-Dep Go DRed-HB + Z3 Parametric SMT)"
 requires-python = ">=3.11"
 license = { text = "MIT" }

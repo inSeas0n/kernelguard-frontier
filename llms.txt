@@ -1,4 +1,4 @@
-# KernelGuard (`inSeas0n/kernelguard-frontier`, v1.0.0)
+# KernelGuard (`inSeas0n/kernelguard-frontier`, v1.1.0)
 > Proof-Carrying Warp-Specialized & Async GPU Kernel Verifier (Zero-Dep Go `DRed-HB` + Parametric `Z3` + Pure-`Init` Lean 4.37.0, Strictly `0 B` GPU). Independent research by Jordan D. Endres (ORCID `0009-0007-1081-324X`, https://jordanendres.com); not affiliated with or endorsed by Google LLC or Google DeepMind.
 
 ## Core Entrypoints

@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/inSeas0n/kernelguard-frontier/releases/tag/v1.0.0"><img src="https://img.shields.io/github/v/release/inSeas0n/kernelguard-frontier?style=flat-square&color=1a73e8&label=Release" alt="Release v1.0.0"></a>
+  <a href="https://github.com/inSeas0n/kernelguard-frontier/releases/tag/v1.1.0"><img src="https://img.shields.io/github/v/release/inSeas0n/kernelguard-frontier?style=flat-square&color=1a73e8&label=Release" alt="Release v1.1.0"></a>
   <a href="https://doi.org/10.5281/zenodo.25271728"><img src="https://img.shields.io/badge/v1.0.0_DOI-10.5281%2Fzenodo.25271728-1a73e8?style=flat-square" alt="v1.0.0 DOI"></a>
   <a href="https://github.com/inSeas0n/kernelguard-frontier/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/inSeas0n/kernelguard-frontier/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT_%2F_CC0--1.0-188038?style=flat-square" alt="Licenses: MIT and CC0-1.0"></a>
@@ -19,7 +19,7 @@
 > **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar III · Formal Verification & Silicon](https://jordanendres.com/systems) · Related: [`dred-egglog`](https://github.com/inSeas0n/dred-egglog) · [`SphereLUT`](https://github.com/inSeas0n/SphereLUT) · [`Cone-RaBitQ`](https://github.com/inSeas0n/Cone-RaBitQ) · [`relu-cone-packing`](https://github.com/inSeas0n/relu-cone-packing) · [Agent Index](llms.txt) · [All Repos](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
 <!-- fleet:constellation:end -->
 
-# KernelGuard (`v1.0.0`): Proof-Carrying Warp-Specialized & Async GPU Kernel Verifier
+# KernelGuard (`v1.1.0`): Proof-Carrying Warp-Specialized & Async GPU Kernel Verifier
 
 **3-Stage Zero-TCB Formal Verifier for CUDA & Async PTX Kernels (`CGO_ENABLED=0` Go `DRed-HB` + Parametric `Z3` + Pure-`Init` Lean 4.37.0, Strictly `0 B` GPU)**
 
@@ -87,6 +87,22 @@ All results below are pinned by SHA-256 in `bench/sealed_manifest.json` (`ba1176
 | **Combined Confusion Matrix (`A+B+C`, `42` kernels)** | **`TP = 14, FP = 0, TN = 28, FN = 0`** (`100.0%` precision, `100.0%` catch, `100.0%` Go-Z3 parity, **`42 / 42` zero-axiom Lean 4.37.0 certs verified**) |
 | **Per-Kernel Latency (`p50` / `p95`)** | Go `DRed-HB`: **`1.57 ms`** / `8.25 ms` · Z3 SMT: **`14.89 ms`** / `49.97 ms` · Standalone Lean 4.37.0 cert: **`450.3 ms`** / `542.4 ms` (`max 594.8 ms`) |
 | **`DRed-HB` Incremental Retraction (`100` traj × `20` edits, `n_boot = 5,000`)** | **`217.3 ns`** vs. `7,060.7 ns` rebuild (`p50`) -> **`35.4x` paired `p50` speedup** (`95% CI [31.5x, 38.3x]`), **`258.0x` `p95` speedup**, **`0` ghost HB edges**, `100%` exact parity |
+
+---
+
+## v1.1.0 Go `DRed-HB` Performance (Wave G5-FrontierVNext)
+
+`v1.1.0` upgrades `DRed-HB` with flat `noscan` bitset workspaces, zero-allocation steady-state retraction, and optional `GOEXPERIMENT=simd` AVX-512 kernels (10-round ABBA vs. `v1.0.0`, Ryzen 7 9800X3D, `0` external Go deps, 100% Lean/Z3 parity):
+
+| Benchmark | `v1.0.0` (`v1`) | `v1.1.0` (`v1`) | `v1.1.0` (`v4+simd`) | Allocs (`v1.0.0 -> v1.1.0`) |
+| :--- | :---: | :---: | :---: | :---: |
+| `DRedRetractRestore16StageLoop` | `67.37 us` | **`1.00 us` (`67.3x`)** | **`0.96 us` (`70.0x`, `p=1.83e-4`)** | **`403 -> 0`** (`29.3 KB -> 0 B`) |
+| `DRedRetractRestore24StageLoop` | `973.2 us` | **`18.60 us` (`52.3x`)** | **`18.11 us` (`53.7x`, `p=1.83e-4`)** | **`10,274 -> 0`** (`985 KB -> 0 B`) |
+
+```bash
+# Opt-in AVX-512 build (Go 1.27+, strictly CGO_ENABLED=0, kernel32.dll-only on Windows)
+CGO_ENABLED=0 GOAMD64=v4 GOEXPERIMENT=simd go -C go build -trimpath -o ../build/kernelguard ./cmd/kernelguard
+```
 
 ---
 

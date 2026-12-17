@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use KernelGuard or its Lean 4.37.0 proofs/certificates, please cite this work."
 title: "KernelGuard: Proof-Carrying Warp-Specialized & Async GPU Kernel Verifier (Go DRed-HB + Z3 + Pure-Init Lean 4.37.0)"
-version: "1.0.0"
-date-released: "2026-12-15"
+version: "1.1.0"
+date-released: "2026-12-17"
 type: software
 authors:
   - family-names: "Endres"

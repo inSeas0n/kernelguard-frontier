@@ -23,4 +23,4 @@ __all__ = [
     "verify_cuda_source",
     "verify_file",
 ]
-__version__ = "1.0.0"
+__version__ = "1.1.0"
