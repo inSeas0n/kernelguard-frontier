@@ -1,0 +1,353 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "KernelGuard: Proof-Carrying Warp-Specialized & Async GPU Kernel Verifier (Go DRed-HB + Z3 + Pure-Init Lean 4.37.0)"
+  description: >-
+    Pure Init-only Lean 4 (v4.37.0, 0 Mathlib) formalization proving all four core Phase-0
+    meta-theory theorem families (T1-T4, 32/32 audited theorems, plus 42 standalone zero-axiom
+    emitted per-kernel certificates in bench/certs/): static occurrence-count to 1-bit hardware
+    mbarrier phase-parity lockstep, stale-parity premature-pass counterexample, and arrival/tx-byte
+    balance refusal (T1); universal S-stage circular SMEM ring-buffer DRF, off-by-one wrap race
+    witness, PTX cp.async.wait_group N soundness vs wait_group (S-1) in-flight race, and
+    cross-proxy fence.proxy.async visibility (T2); transitive happens-before schedule monotonicity,
+    universal HB-ordered DRF transfer, decremental DRed-HB barrier-retraction subset soundness and
+    zero-ghost-edge theorem, and WF1 uniform-barrier vs warp-divergent early-return deadlock
+    refutation (T3); and universal 4-region dynamic extern __shared__ disjointness, overlap bug
+    witness, double-barrier FWHT128 butterfly RW/WW separation, missing-barrier WAR witness, and
+    emitted per-kernel HBReach certificate smoke (T4). Restated and exact-axiom-pinned in
+    lean/Challenge.lean (32 audited theorems, strictly <= {propext, Classical.choice, Quot.sound}
+    with 11 zero-axiom, 4 propext-only, 1 [propext, Quot.sound], 1 [propext, Classical.choice],
+    and 15 [propext, Classical.choice, Quot.sound]; 0 sorryAx, 0 native_decide), independently
+    replayed end-to-end across 5 kernels (Lean 4.37.0, leanchecker-paranoid, nanoda_bin, con-leche,
+    con-ron) and paired with 9 failing negative controls (lean/neg/).
+  authors:
+    - "Jordan D. Endres"
+  responsible_maintainers:
+    - "Jordan D. Endres"
+  license: "MIT AND CC0-1.0"
+
+classification:
+  arxiv:
+    - "cs.LO"
+    - "cs.PL"
+    - "cs.DC"
+  msc2020:
+    - "68V15"
+    - "68Q60"
+    - "68N30"
+    - "68W10"
+
+sources:
+  - title: "KernelGuard: Proof-Carrying Verification of Warp-Specialized and Asynchronous GPU Kernels via Incremental Happens-Before Maintenance and Zero-Axiom Lean 4 Certificates"
+    authors:
+      - "Jordan D. Endres"
+    id: "https://doi.org/10.5281/zenodo.25316898"
+    type: "article"
+    location: "Section 3 (Theorems 1-2 / T1-T4 and Table 1 Complete 32-Theorem Pure-Init Lean 4.37.0 Meta-Theory Tower)"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+    note: "Concept DOI: https://doi.org/10.5281/zenodo.25271727; v1.0.0 monograph DOI: https://doi.org/10.5281/zenodo.25271728; manuscript source at paper/main.tex."
+
+related_formalizations:
+  - id: "https://github.com/pmhayden/passive-quantum-memory"
+    relationship: "other"
+    note: >-
+      Structural alignment with Patrick Hayden's Palomar minimal-import Challenge.lean,
+      formalization.yaml (v0.4), and comparator.json verification convention (arXiv:2611.21749);
+      mathematically independent warp-specialized and asynchronous GPU kernel verification
+      development using Pure-Init Lean 4.37.0 with zero Mathlib.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4 Neon xHigh"
+      framework: "Antigravity"
+      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning, 9/9 negative controls, 42/42 emitted zero-axiom per-kernel certificates, and agy-verify 5-kernel replay"
+      cost:
+        hardware: "CPU-only Lean 4.37.0 verification (0 B GPU)"
+  notes: >-
+    Research direction, proof architecture, and verification gates were directed and reviewed by
+    Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; all Lean 4.37.0 theorems,
+    negative controls, emitted per-kernel certificates, and independent external kernel replays
+    (leanchecker-paranoid, nanoda_bin, con-leche, con-ron) were independently machine-checked.
+    Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or
+    officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature
+    Portfolio.
+
+status:
+  scope: >-
+    Covers 49 positive Pure-Init Lean 4.37.0 files (4 core T1-T4 meta-theory proof modules,
+    KernelGuard.lean umbrella, Challenge.lean, VerifyAxioms.lean, and 42 standalone zero-axiom
+    emitted per-kernel certificates in bench/certs/; 128 positive theorems total, 0 sorry,
+    0 Mathlib) and 9 failing negative controls (lean/neg/). The minimal-import Challenge.lean
+    audits all 32 core T1-T4 meta-theory theorems (11 zero-axiom, 4 propext-only,
+    1 [propext, Quot.sound], 1 [propext, Classical.choice], 15 in
+    {propext, Classical.choice, Quot.sound}; 0 sorryAx, 0 native_decide).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+  challenge_file: "lean/Challenge.lean"
+  verification_command: "lake -d lean build && agy-verify publish-audit --repo kernelguard-frontier --paranoid --palomar-ready --pretty"
+  main_results:
+    - declaration: "KernelGuard.T1.occ_parity_lockstep"
+      file: "lean/OccursPhaseAndMBarrier.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T1.occ_step_flips_parity"
+      file: "lean/OccursPhaseAndMBarrier.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T1.occ_two_steps_aliases_parity"
+      file: "lean/OccursPhaseAndMBarrier.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T1.mbarrier_producer_ahead_blocks"
+      file: "lean/OccursPhaseAndMBarrier.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T1.stale_parity_premature_pass_exists"
+      file: "lean/OccursPhaseAndMBarrier.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T1.mbarrier_tx_underflow_blocks"
+      file: "lean/OccursPhaseAndMBarrier.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T1.mbarrier_tx_overflow_violates_balance"
+      file: "lean/OccursPhaseAndMBarrier.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T1.mbarrier_arrival_deficit_blocks"
+      file: "lean/OccursPhaseAndMBarrier.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T1.mbarrier_advance_flips_parity"
+      file: "lean/OccursPhaseAndMBarrier.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T2.circular_ring_drf"
+      file: "lean/CircularBufferAndCpAsync.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T2.circular_ring_off_by_one_race"
+      file: "lean/CircularBufferAndCpAsync.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T2.cp_async_wait_group_sound"
+      file: "lean/CircularBufferAndCpAsync.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T2.cp_async_wait_group_off_by_one_unsafe"
+      file: "lean/CircularBufferAndCpAsync.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T2.cp_async_wait_all_completes"
+      file: "lean/CircularBufferAndCpAsync.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T2.proxy_cross_boundary_iff_fence"
+      file: "lean/CircularBufferAndCpAsync.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T2.proxy_missing_fence_unordered"
+      file: "lean/CircularBufferAndCpAsync.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T3.hb_reach_implies_sched_lt"
+      file: "lean/HappensBeforeAndDRedSoundness.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T3.hb_ordered_implies_distinct_time"
+      file: "lean/HappensBeforeAndDRedSoundness.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T3.hb_empty_false"
+      file: "lean/HappensBeforeAndDRedSoundness.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T3.dred_retract_preserves_subset"
+      file: "lean/HappensBeforeAndDRedSoundness.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T3.dred_retract_excludes_barrier"
+      file: "lean/HappensBeforeAndDRedSoundness.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T3.dred_retract_no_ghost_hb"
+      file: "lean/HappensBeforeAndDRedSoundness.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T3.divergent_barrier_refutes_wf1"
+      file: "lean/HappensBeforeAndDRedSoundness.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T3.cta_uniform_guard_satisfies_wf1"
+      file: "lean/HappensBeforeAndDRedSoundness.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T3.warp_early_return_divergent_deadlock"
+      file: "lean/HappensBeforeAndDRedSoundness.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T4.smem_disjoint_of_le"
+      file: "lean/SmemSlicingAndButterflyDRF.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T4.relu_cone_smem_4region_disjoint"
+      file: "lean/SmemSlicingAndButterflyDRF.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T4.smem_misoffset_overlap_witness"
+      file: "lean/SmemSlicingAndButterflyDRF.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T4.butterfly_double_barrier_rw_ordered"
+      file: "lean/SmemSlicingAndButterflyDRF.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T4.butterfly_double_barrier_ww_ordered"
+      file: "lean/SmemSlicingAndButterflyDRF.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T4.butterfly_missing_bar1_war_witness"
+      file: "lean/SmemSlicingAndButterflyDRF.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+      comparator_config: "comparator.json"
+    - declaration: "KernelGuard.T4.emitted_cert_int4_gemv_raw_and_war_ordered"
+      file: "lean/SmemSlicingAndButterflyDRF.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+
+fidelity:
+  divergences: >-
+    All 32 audited T1-T4 meta-theory theorems in lean/Challenge.lean are 100% Pure-Init Lean
+    4.37.0 (0 Mathlib, 0 sorryAx, 0 native_decide, 0 grind), with 11 zero-axiom theorems, 4
+    propext-only theorems, 1 [propext, Quot.sound] theorem, 1 [propext, Classical.choice] theorem,
+    and 15 theorems depending on {propext, Classical.choice, Quot.sound} via standard Init tactics
+    (omega, simp) in the untouched published proof modules. Quantified SMT checks and concrete
+    counterexample synthesis are verified separately by Z3 (src/kernelguard/z3_oracle.py), while
+    the CGO_ENABLED=0 Go DRed-HB engine, CUDA/PTX lifter, 42 standalone zero-axiom per-kernel
+    certificates in bench/certs/, and DRed-HB incremental benchmarks in bench/ are separately
+    SHA-256 pinned and not claimed as Lean meta-theory theorems.
+
+review:
+  status: "author-verified"
+  notes: >-
+    Verified end-to-end via Pure-Init Lean 4.37.0 Lake build (29 jobs, 0 sorry), strict
+    Challenge.lean #guard_msgs exact axiom pinning (32/32 theorems <= {propext, Classical.choice,
+    Quot.sound}, 11 zero-axiom), isolated temp-dir T2-HN1 axiom-pollution rejection test, 9/9
+    failing negative controls (lean/neg/), Phase-0 Lean+Z3 pytest gate (tests/test_lean_phase0.py,
+    0 B GPU), and agy-verify publish-audit --paranoid --palomar-ready --check-ux passing all 5
+    kernels (lean-kernel-challenge, leanchecker-paranoid, nanoda_bin, con-leche, con-ron).
+
+alignment:
+  namespace: "KernelGuard"
+  statements:
+    - source: "Paper Theorem 1 / T1 (Static Occurrence-Count Abstraction & PTX mbarrier Semantics)"
+      lean: "KernelGuard.T1.{occ_parity_lockstep,occ_step_flips_parity,occ_two_steps_aliases_parity,mbarrier_producer_ahead_blocks,stale_parity_premature_pass_exists,mbarrier_tx_underflow_blocks,mbarrier_tx_overflow_violates_balance,mbarrier_arrival_deficit_blocks,mbarrier_advance_flips_parity}"
+      file: "lean/OccursPhaseAndMBarrier.lean"
+      status: "Proved"
+    - source: "Paper Theorem 1 / T2 (S-Stage Circular Ring Buffer, cp.async.wait_group N & Proxy Fence)"
+      lean: "KernelGuard.T2.{circular_ring_drf,circular_ring_off_by_one_race,cp_async_wait_group_sound,cp_async_wait_group_off_by_one_unsafe,cp_async_wait_all_completes,proxy_cross_boundary_iff_fence,proxy_missing_fence_unordered}"
+      file: "lean/CircularBufferAndCpAsync.lean"
+      status: "Proved"
+    - source: "Paper Theorem 2 / T3 (Happens-Before DRF Transfer, Uniform-Barrier WF1 & DRed-HB Soundness)"
+      lean: "KernelGuard.T3.{hb_reach_implies_sched_lt,hb_ordered_implies_distinct_time,hb_empty_false,dred_retract_preserves_subset,dred_retract_excludes_barrier,dred_retract_no_ghost_hb,divergent_barrier_refutes_wf1,cta_uniform_guard_satisfies_wf1,warp_early_return_divergent_deadlock}"
+      file: "lean/HappensBeforeAndDRedSoundness.lean"
+      status: "Proved"
+    - source: "Paper Theorem 2 / T4 (Dynamic extern __shared__ Slicing, FWHT128 Butterfly & Emitted Cert Smoke)"
+      lean: "KernelGuard.T4.{smem_disjoint_of_le,relu_cone_smem_4region_disjoint,smem_misoffset_overlap_witness,butterfly_double_barrier_rw_ordered,butterfly_double_barrier_ww_ordered,butterfly_missing_bar1_war_witness,emitted_cert_int4_gemv_raw_and_war_ordered}"
+      file: "lean/SmemSlicingAndButterflyDRF.lean"
+      status: "Proved"

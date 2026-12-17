@@ -1,0 +1,77 @@
+{
+  "schema_version": "palomar-comparator-v1",
+  "challenge_module": "Challenge",
+  "solution_module": "KernelGuard",
+  "theorem_names": [
+    "KernelGuard.T1.occ_parity_lockstep",
+    "KernelGuard.T1.occ_step_flips_parity",
+    "KernelGuard.T1.occ_two_steps_aliases_parity",
+    "KernelGuard.T1.mbarrier_producer_ahead_blocks",
+    "KernelGuard.T1.stale_parity_premature_pass_exists",
+    "KernelGuard.T1.mbarrier_tx_underflow_blocks",
+    "KernelGuard.T1.mbarrier_tx_overflow_violates_balance",
+    "KernelGuard.T1.mbarrier_arrival_deficit_blocks",
+    "KernelGuard.T1.mbarrier_advance_flips_parity",
+    "KernelGuard.T2.circular_ring_drf",
+    "KernelGuard.T2.circular_ring_off_by_one_race",
+    "KernelGuard.T2.cp_async_wait_group_sound",
+    "KernelGuard.T2.cp_async_wait_group_off_by_one_unsafe",
+    "KernelGuard.T2.cp_async_wait_all_completes",
+    "KernelGuard.T2.proxy_cross_boundary_iff_fence",
+    "KernelGuard.T2.proxy_missing_fence_unordered",
+    "KernelGuard.T3.hb_reach_implies_sched_lt",
+    "KernelGuard.T3.hb_ordered_implies_distinct_time",
+    "KernelGuard.T3.hb_empty_false",
+    "KernelGuard.T3.dred_retract_preserves_subset",
+    "KernelGuard.T3.dred_retract_excludes_barrier",
+    "KernelGuard.T3.dred_retract_no_ghost_hb",
+    "KernelGuard.T3.divergent_barrier_refutes_wf1",
+    "KernelGuard.T3.cta_uniform_guard_satisfies_wf1",
+    "KernelGuard.T3.warp_early_return_divergent_deadlock",
+    "KernelGuard.T4.smem_disjoint_of_le",
+    "KernelGuard.T4.relu_cone_smem_4region_disjoint",
+    "KernelGuard.T4.smem_misoffset_overlap_witness",
+    "KernelGuard.T4.butterfly_double_barrier_rw_ordered",
+    "KernelGuard.T4.butterfly_double_barrier_ww_ordered",
+    "KernelGuard.T4.butterfly_missing_bar1_war_witness",
+    "KernelGuard.T4.emitted_cert_int4_gemv_raw_and_war_ordered"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true,
+  "lake_dir": "lean",
+  "lean_toolchain": "leanprover/lean4:v4.37.0",
+  "challenge_file": "lean/Challenge.lean",
+  "comparator_hash": "b003fa8582e31444766b9e8307f39fd348d3d7835584541a0943b7dd7317f830",
+  "file_sha256": {
+    "lean/Challenge.lean": "bc0f98afdd7069417b1e0d175d257686eebc09d849e29a1a413593509336c380",
+    "lean/KernelGuard.lean": "dc64d6b99f73c2076404c573005cb130103e50b8d42a9ec84500ed9769d75618",
+    "lean/OccursPhaseAndMBarrier.lean": "a89d846a3e38b6c910aecd9828241d3d8e24df074af32663fdef36f0d9e66115",
+    "lean/CircularBufferAndCpAsync.lean": "c9bdca2e9612c1b87cf435c417ee3d8e58e2e68fdb5fcf818b2f8a8c5062db14",
+    "lean/HappensBeforeAndDRedSoundness.lean": "262d08e86c309a433c0451b826cd2bbedbb4e28e1fb77326c2a19afcc6994f22",
+    "lean/SmemSlicingAndButterflyDRF.lean": "dac91cc3e099c94d9a993fefe0d3180233e98b4d6964987deb0f38516806e6c0",
+    "lean/VerifyAxioms.lean": "aa90153b0837743dc23e7f689003f285a9f5d657a332ae8324fd6933e7d73acc",
+    "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
+    "lean/lakefile.toml": "60789712492b5e9c9890facd8352fbe0827340aef6152384f00ba16cb258bae0",
+    "lean/lake-manifest.json": "b683cbc2764fd4a839334b4c67ed0cc8fb5cad433dbf15e5fc35298bf7de8cb0"
+  },
+  "paranoid_kernel_receipt": {
+    "lean_check_level": "KERNEL_PARANOID",
+    "kernels_passed": [
+      "con-leche",
+      "con-ron",
+      "lean-kernel-challenge",
+      "leanchecker-paranoid",
+      "nanoda_bin"
+    ],
+    "kernels_skipped": [
+      "lean4lean:incompatible_olean_header_v4.37.0"
+    ],
+    "paranoid_theorems_checked": 32,
+    "note": "100% Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorryAx, 0 native_decide; 11 zero-axiom, 4 propext-only, 1 [propext, Quot.sound], 1 [propext, Classical.choice], 15 <= {propext, Classical.choice, Quot.sound}); full NDJSON export of all 32 Challenge.lean theorems replays cleanly across leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
+    "verify_command": "agy-verify publish-audit --repo kernelguard-frontier --paranoid --palomar-ready --pretty"
+  }
+}

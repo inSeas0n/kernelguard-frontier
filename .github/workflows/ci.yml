@@ -38,6 +38,7 @@ jobs:
       - name: Verify Lean 4.37.0 Pure-Init T1-T4 Tower & Axiom Gate
         run: |
           lake -d lean build
+          lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/Challenge.lean
           lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean
 
       - name: Verify Zero-Dep Go DRed-HB, Lifter & Zero-Axiom Lean Emitter
